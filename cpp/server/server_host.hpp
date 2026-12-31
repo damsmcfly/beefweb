@@ -2,6 +2,7 @@
 
 #include "defines.hpp"
 #include "content_type_map.hpp"
+#include "library_controller.hpp"
 #include "player_api.hpp"
 #include "player_events.hpp"
 #include "server_thread.hpp"
@@ -29,6 +30,7 @@ private:
 
     EventDispatcher dispatcher_;
     ContentTypeMap contentTypes_;
+    LibraryIndexCache libraryCache_;
 
     std::unique_ptr<WorkQueue> playerWorkQueue_;
     ThreadPoolWorkQueue utilityQueue_;

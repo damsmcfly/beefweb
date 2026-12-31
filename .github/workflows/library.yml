@@ -1,0 +1,87 @@
+# Builds the foobar2000 component for Windows only, which is much faster than the full build
+name: library
+
+on:
+  push:
+    branches:
+    - library
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+
+  windows:
+
+    runs-on: windows-2022
+
+    defaults:
+      run:
+        shell: cmd
+
+    strategy:
+      fail-fast: false
+      matrix:
+        arch:
+        - Win32
+        - x64
+
+    env:
+      BUILD_TYPE: Release
+      BUILD_ARCH: ${{ matrix.arch }}
+
+    steps:
+    - name: Set git to use LF
+      run: |
+        git config --global core.autocrlf false
+        git config --global core.eol lf
+
+    - uses: actions/checkout@v4
+
+    - uses: ilammy/msvc-dev-cmd@v1
+      with:
+        arch: ${{ matrix.arch }}
+
+    - name: Install apps
+      run: cmd /c ci\windows_install.cmd
+
+    - name: Build
+      run: cmd /c ci\windows_build.cmd
+
+    - uses: actions/upload-artifact@v4
+      with:
+        name: packages-windows-${{ matrix.arch }}
+        if-no-files-found: error
+        path: ci_build\${{ env.BUILD_TYPE }}\*.fb2k-component
+
+    - name: Test
+      run: cmd /c ci\windows_test.cmd
+
+  package:
+
+    runs-on: ubuntu-latest
+
+    needs:
+    - windows
+
+    steps:
+    - uses: actions/download-artifact@v4
+      with:
+        pattern: packages-windows-*
+        merge-multiple: true
+        path: input
+
+    # The same layout as in the official package, without macOS files
+    - name: Merge 32-bit and 64-bit packages
+      run: |
+        mkdir -p work output
+        unzip -q -d work input/*-windows-x86.fb2k-component
+        unzip -q -o -d work input/*-windows-x86_64.fb2k-component x64/foo_beefweb.dll
+        cd work && zip -q -r -9 ../output/foo_beefweb.fb2k-component * && unzip -l ../output/foo_beefweb.fb2k-component | grep dll
+
+    - uses: actions/upload-artifact@v4
+      with:
+        name: foo_beefweb
+        if-no-files-found: error
+        path: output/*.fb2k-component

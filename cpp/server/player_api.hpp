@@ -2,6 +2,7 @@
 
 #include "defines.hpp"
 #include "core_types.hpp"
+#include "library_index.hpp"
 
 #include <vector>
 #include <string>
@@ -438,6 +439,16 @@ struct OutputsInfo
     }
 };
 
+struct LibraryInfo
+{
+    bool isAvailable = false;
+    bool isReady = false;
+    int64_t revision = 0; // changes when library content changes
+};
+
+// Reads the whole library, could be called from any thread
+using LibraryReader = std::function<std::vector<LibraryTrack>()>;
+
 using PlayerStatePtr = std::unique_ptr<PlayerState>;
 using ColumnsQueryPtr = std::unique_ptr<ColumnsQuery>;
 using PlayerEventsCallback = std::function<void(PlayerEvents)>;
@@ -567,6 +578,33 @@ public:
 
     virtual boost::unique_future<ArtworkResult> fetchCurrentArtwork() = 0;
     virtual boost::unique_future<ArtworkResult> fetchArtwork(const ArtworkQuery& query) = 0;
+
+    // Library API
+
+    virtual LibraryInfo getLibraryInfo()
+    {
+        return LibraryInfo();
+    }
+
+    virtual LibraryReader createLibraryReader()
+    {
+        throw InvalidRequestException("media library is not available");
+    }
+
+    // Could be called from any thread
+    virtual ArtworkResult fetchLibraryArtwork(const LibraryItemRef& item)
+    {
+        (void) item;
+        return ArtworkResult();
+    }
+
+    virtual void addLibraryItems(
+        const PlaylistRef& plref, const std::vector<LibraryItemRef>& items, AddItemsOptions options)
+    {
+        (void) plref;
+        (void) items;
+        (void) options;
+    }
 
     // Events API
 

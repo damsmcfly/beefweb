@@ -17,7 +17,7 @@
 namespace msrv {
 
 ServerHost::ServerHost(Player* player)
-    : player_(player), utilityQueue_(8, MSRV_THREAD_NAME("io"))
+    : player_(player), libraryCache_(player), utilityQueue_(8, MSRV_THREAD_NAME("io"))
 {
     playerWorkQueue_ = player_->createWorkQueue();
     player_->onEvents([this](PlayerEvents event) { handlePlayerEvents(event); });
@@ -61,6 +61,9 @@ void ServerHost::reconfigure(SettingsDataPtr settings)
     OutputsController::defineRoutes(router, playerQueue, player_, settings);
     QueryController::defineRoutes(router, playerQueue, player_, &dispatcher_, settings);
     ArtworkController::defineRoutes(router, playerQueue, player_, contentTypes_);
+
+    LibraryController::defineRoutes(
+        router, {player_, playerQueue, &utilityQueue_, &libraryCache_, &contentTypes_, settings});
 
     BrowserController::defineRoutes(router, &utilityQueue_, settings);
     StaticController::defineRoutes(router, &utilityQueue_, settings, contentTypes_);

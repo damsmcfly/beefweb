@@ -1,0 +1,161 @@
+#include "library_index.hpp"
+
+#include <catch2/catch.hpp>
+
+namespace msrv {
+namespace library_index_tests {
+
+LibraryTrack makeTrack(
+    const char* path, const char* title, const char* artist, const char* album, const char* date, int track,
+    std::vector<std::string> genres = {}, const char* albumArtist = "", int disc = 0)
+{
+    LibraryTrack result;
+    result.ref.path = path;
+    result.title = title;
+    result.artist = artist;
+    result.albumArtist = albumArtist;
+    result.album = album;
+    result.date = date;
+    result.trackNumber = track;
+    result.discNumber = disc;
+    result.genres = std::move(genres);
+    result.duration = 60;
+    return result;
+}
+
+std::vector<LibraryTrack> makeTracks()
+{
+    return {
+        makeTrack("w1", "These Important Years", "Hüsker Dü", "Warehouse", "1987", 1, {"Punk", "Rock"}),
+        makeTrack("z2", "Broken Home, Broken Heart", "Hüsker Dü", "Zen Arcade", "1984", 2, {"Punk"}),
+        makeTrack("z1", "Something I Learned Today", "HÜSKER DÜ", "Zen Arcade", "1984", 1, {"punk"}),
+        makeTrack("z3", "Whatever", "Hüsker Dü", "Zen Arcade", "1984", 1, {"Punk"}, "", 2),
+        makeTrack("c1", "First", "Éric", "Compilation", "2001", 1, {}, "Various Artists"),
+        makeTrack("c2", "Second", "Hüsker Dü", "Compilation", "2001", 2, {}, "Various Artists"),
+        makeTrack("x", "Loose", "Éric", "", "", 0),
+        makeTrack("g1", "One", "ABBA", "Greatest Hits", "1976", 1, {"Pop"}),
+        makeTrack("g2", "One", "Queen", "Greatest Hits", "1981", 1, {"Rock"}),
+    };
+}
+
+std::vector<std::string> paths(const std::vector<const LibraryTrack*>& tracks)
+{
+    std::vector<std::string> result;
+    for (auto track : tracks)
+        result.push_back(track->ref.path);
+    return result;
+}
+
+std::vector<std::string> names(const std::vector<LibraryGroup>& groups)
+{
+    std::vector<std::string> result;
+    for (auto& group : groups)
+        result.push_back(group.name);
+    return result;
+}
+
+using Strings = std::vector<std::string>;
+
+TEST_CASE("library index")
+{
+    LibraryIndex index(makeTracks());
+    LibraryFilter filter;
+
+    SECTION("fold text")
+    {
+        REQUIRE(foldText("Hüsker DÜ") == "husker du");
+        REQUIRE(foldText("Æon Œuvre Straße Łódź Čechomor Ÿ") == "aeon oeuvre strasse lodz cechomor y");
+        REQUIRE(foldText("e\xCC\x81") == "e");
+        REQUIRE(foldText("ЁЖ Ωμ 東京") == "ёж ωμ 東京");
+        REQUIRE(foldText("a\xFF\xC3") == "a\xFF\xC3");
+    }
+
+    SECTION("albums")
+    {
+        auto albums = index.getGroups(LibraryGroupType::ALBUMS, filter);
+        REQUIRE(names(albums) == Strings({"Compilation", "Greatest Hits", "Greatest Hits", "Warehouse", "Zen Arcade"}));
+        REQUIRE(albums[0].artist == "Various Artists");
+        REQUIRE(albums[1].artist == "ABBA");
+        REQUIRE(albums[2].artist == "Queen");
+        REQUIRE(albums[4].trackCount == 3);
+        REQUIRE(albums[4].date == "1984");
+        REQUIRE(albums[4].duration == 180);
+        REQUIRE(albums[4].firstTrack.path == "z1");
+    }
+
+    SECTION("artists")
+    {
+        auto artists = index.getGroups(LibraryGroupType::ARTISTS, filter);
+        REQUIRE(names(artists).size() == 5);
+        REQUIRE(artists[0].name == "ABBA");
+        REQUIRE(artists[1].name == "Éric");
+        REQUIRE(artists[1].albumCount == 0);
+        REQUIRE(foldText(artists[2].name) == "husker du");
+        REQUIRE(artists[2].albumCount == 2);
+        REQUIRE(artists[2].trackCount == 4);
+    }
+
+    SECTION("genres and composers")
+    {
+        auto genres = index.getGroups(LibraryGroupType::GENRES, filter);
+        REQUIRE(names(genres) == Strings({"Pop", "Punk", "Rock"}));
+        REQUIRE(genres[1].trackCount == 4);
+        REQUIRE(genres[1].albumCount == 2);
+        REQUIRE(index.getGroups(LibraryGroupType::COMPOSERS, filter).empty());
+    }
+
+    SECTION("tracks of an album")
+    {
+        filter.hasArtist = filter.hasAlbum = true;
+        filter.artist = "Hüsker Dü";
+        filter.album = "Zen Arcade";
+        REQUIRE(paths(index.getTracks(filter)) == Strings({"z1", "z2", "z3"}));
+
+        filter.album = "Unknown";
+        REQUIRE(index.getTracks(filter).empty());
+    }
+
+    SECTION("artist includes compilations, albums in chronological order")
+    {
+        filter.hasArtist = true;
+        filter.artist = "husker du";
+        REQUIRE(paths(index.getTracks(filter)) == Strings({"z1", "z2", "z3", "w1", "c2"}));
+        REQUIRE(names(index.getGroups(LibraryGroupType::ALBUMS, filter)) == Strings({"Compilation", "Warehouse", "Zen Arcade"}));
+    }
+
+    SECTION("artists of a genre")
+    {
+        filter.hasGenre = true;
+        filter.genre = "Rock";
+        REQUIRE(index.getGroups(LibraryGroupType::ARTISTS, filter).size() == 2);
+    }
+
+    SECTION("search")
+    {
+        filter.query = "  husker BROKEN ";
+        REQUIRE(paths(index.getTracks(filter)) == Strings({"z2"}));
+
+        filter.query = "zen";
+        REQUIRE(names(index.getGroups(LibraryGroupType::ALBUMS, filter)) == Strings({"Zen Arcade"}));
+        REQUIRE(index.getGroups(LibraryGroupType::ARTISTS, filter).empty());
+
+        filter.query = "queen hits";
+        REQUIRE(index.getGroups(LibraryGroupType::ALBUMS, filter).size() == 1);
+
+        filter.query = "nothing like this";
+        REQUIRE(index.getTracks(filter).empty());
+    }
+
+    SECTION("single track")
+    {
+        filter.hasRef = true;
+        filter.ref.path = "g2";
+        REQUIRE(paths(index.getTracks(filter)) == Strings({"g2"}));
+        filter.ref.subsong = 1;
+        REQUIRE(index.getTracks(filter).empty());
+        REQUIRE(index.find(filter.ref) == nullptr);
+    }
+}
+
+}
+}

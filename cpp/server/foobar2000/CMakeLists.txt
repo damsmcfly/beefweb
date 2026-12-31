@@ -12,6 +12,7 @@ endif()
 set(
     PLUGIN_SOURCES
     common.hpp
+    library.cpp
     player.hpp
     player_control.cpp
     player_misc.cpp

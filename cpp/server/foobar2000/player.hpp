@@ -106,6 +106,12 @@ public:
     boost::unique_future<ArtworkResult> fetchCurrentArtwork() override;
     boost::unique_future<ArtworkResult> fetchArtwork(const ArtworkQuery& query) override;
 
+    LibraryInfo getLibraryInfo() override;
+    LibraryReader createLibraryReader() override;
+    ArtworkResult fetchLibraryArtwork(const LibraryItemRef& item) override;
+    void addLibraryItems(
+        const PlaylistRef& plref, const std::vector<LibraryItemRef>& items, AddItemsOptions options) override;
+
 private:
     bool isValidItemIndex(t_size playlist, int32_t item)
     {
@@ -139,6 +145,7 @@ private:
     bool playNextBy(const std::string& expression, int increment);
 
     boost::unique_future<ArtworkResult> fetchArtwork(const metadb_handle_ptr& itemHandle) const;
+    ArtworkResult readArtwork(const metadb_handle_ptr& itemHandle, abort_callback& abortCallback) const;
 
     service_ptr_t<playback_control_v3> playbackControl_;
     service_ptr_t<playlist_manager_v4> playlistManager_;

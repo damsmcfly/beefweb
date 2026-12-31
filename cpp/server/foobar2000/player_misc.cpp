@@ -177,20 +177,24 @@ void PlayerImpl::setOutputDevice(const std::string& typeId, const std::string& d
 boost::unique_future<ArtworkResult> PlayerImpl::fetchArtwork(const metadb_handle_ptr& itemHandle) const
 {
     abort_callback_dummy dummyCallback;
+    return boost::make_future<ArtworkResult>(readArtwork(itemHandle, dummyCallback));
+}
 
+ArtworkResult PlayerImpl::readArtwork(const metadb_handle_ptr& itemHandle, abort_callback& abortCallback) const
+{
     auto extractor = albumArtManager_->open(
         pfc::list_single_ref_t(itemHandle),
         pfc::list_single_ref_t(album_art_ids::cover_front),
-        dummyCallback);
+        abortCallback);
 
     if (extractor.is_empty())
-        return boost::make_future<ArtworkResult>(ArtworkResult());
+        return ArtworkResult();
 
     service_ptr_t<album_art_data> artData;
-    if (!extractor->query(album_art_ids::cover_front, artData, dummyCallback))
-        return boost::make_future<ArtworkResult>(ArtworkResult());
+    if (!extractor->query(album_art_ids::cover_front, artData, abortCallback))
+        return ArtworkResult();
 
-    return boost::make_future<ArtworkResult>(ArtworkResult(artData->get_ptr(), artData->get_size()));
+    return ArtworkResult(artData->get_ptr(), artData->get_size());
 }
 
 TitleFormatVector PlayerImpl::compileColumns(const std::vector<std::string>& columns)
