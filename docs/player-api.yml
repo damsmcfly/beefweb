@@ -805,6 +805,126 @@ paths:
         404:
           description: No artwork is found for specified item
           content: {}
+  /library:
+    get:
+      tags: [library]
+      summary: Get media library state (foobar2000 only)
+      description: Library content could be cached by client until revision changes
+      responses:
+        200:
+          description: Success
+  /library/albums:
+    get:
+      tags: [library]
+      summary: Get albums of media library
+      parameters:
+        - $ref: '#/components/parameters/libraryArtist'
+        - $ref: '#/components/parameters/libraryAlbum'
+        - $ref: '#/components/parameters/libraryGenre'
+        - $ref: '#/components/parameters/libraryComposer'
+        - $ref: '#/components/parameters/libraryQuery'
+        - $ref: '#/components/parameters/libraryOffset'
+        - $ref: '#/components/parameters/libraryCount'
+      responses:
+        200:
+          description: Success
+  /library/artists:
+    get:
+      tags: [library]
+      summary: Get artists of media library
+      parameters:
+        - $ref: '#/components/parameters/libraryArtist'
+        - $ref: '#/components/parameters/libraryAlbum'
+        - $ref: '#/components/parameters/libraryGenre'
+        - $ref: '#/components/parameters/libraryComposer'
+        - $ref: '#/components/parameters/libraryQuery'
+        - $ref: '#/components/parameters/libraryOffset'
+        - $ref: '#/components/parameters/libraryCount'
+      responses:
+        200:
+          description: Success
+  /library/genres:
+    get:
+      tags: [library]
+      summary: Get genres of media library
+      parameters:
+        - $ref: '#/components/parameters/libraryArtist'
+        - $ref: '#/components/parameters/libraryAlbum'
+        - $ref: '#/components/parameters/libraryGenre'
+        - $ref: '#/components/parameters/libraryComposer'
+        - $ref: '#/components/parameters/libraryQuery'
+        - $ref: '#/components/parameters/libraryOffset'
+        - $ref: '#/components/parameters/libraryCount'
+      responses:
+        200:
+          description: Success
+  /library/composers:
+    get:
+      tags: [library]
+      summary: Get composers of media library
+      parameters:
+        - $ref: '#/components/parameters/libraryArtist'
+        - $ref: '#/components/parameters/libraryAlbum'
+        - $ref: '#/components/parameters/libraryGenre'
+        - $ref: '#/components/parameters/libraryComposer'
+        - $ref: '#/components/parameters/libraryQuery'
+        - $ref: '#/components/parameters/libraryOffset'
+        - $ref: '#/components/parameters/libraryCount'
+      responses:
+        200:
+          description: Success
+  /library/tracks:
+    get:
+      tags: [library]
+      summary: Get tracks of media library
+      parameters:
+        - $ref: '#/components/parameters/libraryArtist'
+        - $ref: '#/components/parameters/libraryAlbum'
+        - $ref: '#/components/parameters/libraryGenre'
+        - $ref: '#/components/parameters/libraryComposer'
+        - $ref: '#/components/parameters/libraryQuery'
+        - $ref: '#/components/parameters/libraryOffset'
+        - $ref: '#/components/parameters/libraryCount'
+      responses:
+        200:
+          description: Success
+  /library/artwork:
+    get:
+      tags: [library]
+      summary: Get artwork of media library item
+      parameters:
+        - {in: query, name: path, required: true, schema: {type: string}}
+        - {in: query, name: subsong, schema: {type: integer, default: 0}}
+      responses:
+        200:
+          description: Success
+        404:
+          description: No artwork found
+  /library/add:
+    post:
+      tags: [library]
+      summary: Add matching media library items to playlist
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [plref]
+              properties:
+                plref: {type: string, description: Playlist id or index}
+                artist: {type: string}
+                album: {type: string}
+                genre: {type: string}
+                composer: {type: string}
+                path: {type: string, description: Add single item}
+                subsong: {type: integer}
+                replace: {type: boolean, description: Clear playlist first}
+                play: {type: boolean, description: Start playback of the first added item}
+      responses:
+        200:
+          description: Success
+        404:
+          description: No matching items found
   /clientconfig/{id}:
     get:
       tags:
@@ -866,6 +986,14 @@ paths:
           description: Success
           content: {}
 components:
+  parameters:
+    libraryArtist: {in: query, name: artist, description: Artist or album artist, schema: {type: string}}
+    libraryAlbum: {in: query, name: album, description: Album title, schema: {type: string}}
+    libraryGenre: {in: query, name: genre, description: Genre, schema: {type: string}}
+    libraryComposer: {in: query, name: composer, description: Composer, schema: {type: string}}
+    libraryQuery: {in: query, name: query, description: Words to search for, schema: {type: string}}
+    libraryOffset: {in: query, name: offset, description: First item to return, schema: {type: integer}}
+    libraryCount: {in: query, name: count, description: Maximum number of items to return, schema: {type: integer}}
   schemas:
     PlaybackState:
       type: string

@@ -62,6 +62,9 @@ jobs:
 
     runs-on: ubuntu-latest
 
+    # Packages are uploaded before running tests
+    if: ${{ !cancelled() }}
+
     needs:
     - windows
 

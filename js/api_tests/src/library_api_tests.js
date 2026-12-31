@@ -1,0 +1,31 @@
+import { describe, test, assert } from 'vitest';
+import { client, setupPlayer } from './test_env.js';
+
+// Players used in tests have no media library configured
+describe('library api', () => {
+    setupPlayer();
+
+    test('get library info', async () => {
+        const { library } = await client.get('api/library');
+
+        assert.equal(library.isAvailable, false);
+        assert.equal(library.isReady, false);
+        assert.ok(typeof library.revision === 'number');
+    });
+
+    test.each(['albums', 'artists', 'genres', 'composers', 'tracks'])('get %s when not available', async (name) => {
+        let failed = false;
+
+        try
+        {
+            await client.get(`api/library/${name}`);
+        }
+        catch (err)
+        {
+            failed = true;
+        }
+
+        assert.ok(failed);
+        assert.ok((await client.getPlayerState()).info);
+    });
+});
