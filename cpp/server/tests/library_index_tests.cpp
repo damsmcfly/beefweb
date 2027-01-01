@@ -129,6 +129,31 @@ TEST_CASE("library index")
         REQUIRE(index.getGroups(LibraryGroupType::COMPOSERS, filter).empty());
     }
 
+    SECTION("labels")
+    {
+        REQUIRE(index.getGroups(LibraryGroupType::LABELS, filter).empty());
+
+        auto tracks = makeTracks();
+        tracks[0].labels = {"Warner Bros."};
+        tracks[1].labels = {"SST", "sst"};
+        tracks[2].labels = {"SST"};
+        tracks[8].labels = {"EMI", "Elektra"};
+        LibraryIndex labeled(std::move(tracks));
+
+        auto labels = labeled.getGroups(LibraryGroupType::LABELS, filter);
+        REQUIRE(names(labels) == Strings({"Elektra", "EMI", "SST", "Warner Bros."}));
+        REQUIRE(labels[2].trackCount == 2);
+        REQUIRE(labels[2].albumCount == 1);
+
+        filter.hasLabel = true;
+        filter.label = "sst";
+        REQUIRE(names(labeled.getGroups(LibraryGroupType::ALBUMS, filter)) == Strings({"Zen Arcade"}));
+        REQUIRE(paths(labeled.getTracks(filter)) == Strings({"z1", "z2"}));
+
+        filter.label = "Unknown";
+        REQUIRE(labeled.getTracks(filter).empty());
+    }
+
     SECTION("tracks of an album")
     {
         filter.hasArtist = filter.hasAlbum = true;

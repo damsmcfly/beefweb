@@ -135,6 +135,7 @@ LibraryFilter LibraryController::getFilter()
     getValue("album", &filter.hasAlbum, &filter.album);
     getValue("genre", &filter.hasGenre, &filter.genre);
     getValue("composer", &filter.hasComposer, &filter.composer);
+    getValue("label", &filter.hasLabel, &filter.label);
     getValue("path", &filter.hasRef, &filter.ref.path);
 
     filter.ref.subsong = optionalParam<int32_t>("subsong", 0);
@@ -171,7 +172,7 @@ ResponsePtr LibraryController::getInfo()
         {"isReady", info.isReady},
         {"revision", info.revision},
         // Allows clients to detect what is supported by this version
-        {"features", {"artworkSize", "folderArtwork", "recentAlbums"}}
+        {"features", {"artworkSize", "folderArtwork", "recentAlbums", "labels"}}
     }}});
 }
 
@@ -261,6 +262,11 @@ ResponsePtr LibraryController::getComposers()
     return getGroups(LibraryGroupType::COMPOSERS);
 }
 
+ResponsePtr LibraryController::getLabels()
+{
+    return getGroups(LibraryGroupType::LABELS);
+}
+
 ResponsePtr LibraryController::getTracks()
 {
     checkAvailable();
@@ -310,8 +316,11 @@ ResponsePtr LibraryController::addToPlaylist()
     auto plref = param<PlaylistRef>("plref");
     auto filter = getFilter();
 
-    if (!filter.hasArtist && !filter.hasAlbum && !filter.hasGenre && !filter.hasComposer && !filter.hasRef)
-        throw InvalidRequestException("one of artist, album, genre, composer or path parameters is required");
+    if (!filter.hasArtist && !filter.hasAlbum && !filter.hasGenre && !filter.hasComposer && !filter.hasLabel
+        && !filter.hasRef)
+    {
+        throw InvalidRequestException("one of artist, album, genre, composer, label or path parameters is required");
+    }
 
     auto options = AddItemsOptions::NONE;
 
@@ -371,6 +380,7 @@ void LibraryController::defineRoutes(Router* router, Context context)
     routes.get("artists", &LibraryController::getArtists);
     routes.get("genres", &LibraryController::getGenres);
     routes.get("composers", &LibraryController::getComposers);
+    routes.get("labels", &LibraryController::getLabels);
     routes.get("tracks", &LibraryController::getTracks);
     routes.get("artwork", &LibraryController::getArtwork);
     routes.post("add", ControllerAction<LibraryController>(&LibraryController::addToPlaylist));

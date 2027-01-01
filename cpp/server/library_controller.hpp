@@ -84,6 +84,7 @@ public:
     ResponsePtr getArtists();
     ResponsePtr getGenres();
     ResponsePtr getComposers();
+    ResponsePtr getLabels();
     ResponsePtr getTracks();
     ResponsePtr getArtwork();
     ResponsePtr addToPlaylist();

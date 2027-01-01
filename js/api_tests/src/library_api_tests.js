@@ -12,9 +12,10 @@ describe('library api', () => {
         assert.equal(library.isReady, false);
         assert.ok(typeof library.revision === 'number');
         assert.ok(library.features.includes('folderArtwork'));
+        assert.ok(library.features.includes('labels'));
     });
 
-    test.each(['albums', 'artists', 'genres', 'composers', 'tracks'])('get %s when not available', async (name) => {
+    test.each(['albums', 'artists', 'genres', 'composers', 'labels', 'tracks'])('get %s when not available', async (name) => {
         let failed = false;
 
         try

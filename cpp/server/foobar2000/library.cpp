@@ -102,6 +102,16 @@ LibraryTrack makeTrack(
     track.date = getValue(info, "DATE");
     track.genres = getValues(info, "GENRE");
     track.composers = getValues(info, "COMPOSER");
+
+    // There is no common name for this tag
+    for (auto field : {"PUBLISHER", "LABEL", "ORGANIZATION"})
+    {
+        track.labels = getValues(info, field);
+
+        if (!track.labels.empty())
+            break;
+    }
+
     track.discNumber = getNumber(info, "DISCNUMBER");
     track.trackNumber = getNumber(info, "TRACKNUMBER");
     track.duration = info.get_length();

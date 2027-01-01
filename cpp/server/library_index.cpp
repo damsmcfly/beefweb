@@ -290,6 +290,13 @@ LibraryIndex::LibraryIndex(std::vector<LibraryTrack> tracks)
                 entry.composers.push_back(id);
         }
 
+        for (auto& label : track.labels)
+        {
+            auto id = labels_.add(label);
+            if (!hasId(entry.labels, id))
+                entry.labels.push_back(id);
+        }
+
         entry.track = std::move(track);
         entries_.push_back(std::move(entry));
     }
@@ -347,6 +354,7 @@ LibraryIndex::ResolvedFilter LibraryIndex::resolve(const LibraryFilter& filter) 
     resolveName(filter.hasAlbum, albums_, filter.album, &result.album);
     resolveName(filter.hasGenre, genres_, filter.genre, &result.genre);
     resolveName(filter.hasComposer, composers_, filter.composer, &result.composer);
+    resolveName(filter.hasLabel, labels_, filter.label, &result.label);
 
     if (filter.hasRef)
     {
@@ -378,7 +386,10 @@ bool LibraryIndex::matches(const Entry& entry, const ResolvedFilter& filter) con
     if (filter.genre != NO_NAME && !hasId(entry.genres, filter.genre))
         return false;
 
-    return filter.composer == NO_NAME || hasId(entry.composers, filter.composer);
+    if (filter.composer != NO_NAME && !hasId(entry.composers, filter.composer))
+        return false;
+
+    return filter.label == NO_NAME || hasId(entry.labels, filter.label);
 }
 
 bool LibraryIndex::matchesWords(const Entry& entry, const std::vector<std::string>& words) const
@@ -490,6 +501,11 @@ std::vector<LibraryGroup> LibraryIndex::getGroups(LibraryGroupType type, const L
         case LibraryGroupType::COMPOSERS:
             for (auto id : entry.composers)
                 addToGroup(entry, id, NO_NAME, composers_);
+            break;
+
+        case LibraryGroupType::LABELS:
+            for (auto id : entry.labels)
+                addToGroup(entry, id, NO_NAME, labels_);
             break;
         }
     }
