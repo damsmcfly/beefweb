@@ -1,3 +1,5 @@
+<img src="docs/logo.svg" alt="" width="96">
+
 # Rimokon Server
 
 Connects [foobar2000](https://www.foobar2000.org) to the
