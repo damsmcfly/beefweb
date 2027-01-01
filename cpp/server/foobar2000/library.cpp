@@ -180,13 +180,20 @@ ArtworkResult PlayerImpl::fetchLibraryArtwork(const LibraryItemRef& item)
 
 ArtworkResult PlayerImpl::fetchFileArtwork(const std::string& path)
 {
-    LibraryItemRef item;
+    // Only reads tags of the file. Album art manager would also look for many other files in the same directory,
+    // which is slow for network drives, and not needed since the caller knows what is there.
+    auto& aborter = fb2k::mainAborter();
     pfc::string8 canonicalPath;
 
     filesystem::g_get_canonical_path(path.c_str(), canonicalPath);
-    item.path = canonicalPath.get_ptr();
 
-    return readArtwork(getHandle(item), fb2k::mainAborter());
+    auto extractor = album_art_extractor::g_open(nullptr, canonicalPath.get_ptr(), aborter);
+    service_ptr_t<album_art_data> artData;
+
+    if (extractor.is_empty() || !extractor->query(album_art_ids::cover_front, artData, aborter))
+        return ArtworkResult();
+
+    return ArtworkResult(artData->get_ptr(), artData->get_size());
 }
 
 ArtworkReader PlayerImpl::createArtworkReader(const ArtworkQuery& query)

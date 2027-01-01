@@ -589,7 +589,7 @@ public:
         return ArtworkReader();
     }
 
-    // Gets artwork of a file on disk. Could be called from any thread.
+    // Gets artwork stored inside of a file on disk. Could be called from any thread.
     virtual ArtworkResult fetchFileArtwork(const std::string& path)
     {
         (void) path;

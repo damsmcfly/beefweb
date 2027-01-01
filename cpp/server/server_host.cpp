@@ -17,7 +17,7 @@
 namespace msrv {
 
 ServerHost::ServerHost(Player* player)
-    : player_(player), libraryCache_(player), utilityQueue_(8, MSRV_THREAD_NAME("io"))
+    : player_(player), libraryCache_(player), utilityQueue_(12, MSRV_THREAD_NAME("io"))
 {
     playerWorkQueue_ = player_->createWorkQueue();
     player_->onEvents([this](PlayerEvents event) { handlePlayerEvents(event); });
