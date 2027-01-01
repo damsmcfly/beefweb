@@ -11,7 +11,7 @@ project(
     HOMEPAGE_URL "https://github.com/damsmcfly/rimokon-server"
 )
 
-set(PROJECT_VERSION_FINAL 0)
+set(PROJECT_VERSION_FINAL 1)
 
 if(CMAKE_SYSTEM_NAME STREQUAL Darwin)
     enable_language(OBJCXX)
