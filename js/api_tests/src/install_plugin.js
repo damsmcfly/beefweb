@@ -17,9 +17,9 @@ function getSymlinks(buildConfig)
                 process.env.APPDATA,
                 'foobar2000-v2',
                 'user-components-x64',
-                'foo_beefweb');
+                'foo_rimokon');
 
-            const pluginFile = 'foo_beefweb.dll';
+            const pluginFile = 'foo_rimokon.dll';
 
             return [
                 {
@@ -35,7 +35,7 @@ function getSymlinks(buildConfig)
 
         mac()
         {
-            const fooPluginFile = 'foo_beefweb.component';
+            const fooPluginFile = 'foo_rimokon.component';
             const ddbPluginFile = 'beefweb.dylib';
 
             const fooInstallDir = path.join(
@@ -43,7 +43,7 @@ function getSymlinks(buildConfig)
                 'Library',
                 'foobar2000-v2',
                 'user-components',
-                'foo_beefweb');
+                'foo_rimokon');
 
             const ddbInstallDir = path.join(
                 process.env.HOME,

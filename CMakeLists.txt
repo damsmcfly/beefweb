@@ -7,8 +7,8 @@ endif()
 
 project(
     beefweb
-    VERSION 0.11
-    HOMEPAGE_URL "https://github.com/hyperblast/beefweb"
+    VERSION 1.0
+    HOMEPAGE_URL "https://github.com/damsmcfly/rimokon-server"
 )
 
 set(PROJECT_VERSION_FINAL 0)

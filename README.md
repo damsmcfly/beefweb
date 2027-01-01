@@ -1,81 +1,44 @@
-# beefweb
-Web interface plugin for [DeaDBeeF](https://deadbeef.sourceforge.io/)
-and [foobar2000](https://foobar2000.org/) music players.
+# Rimokon Server
 
-[![License](https://img.shields.io/github/license/hyperblast/beefweb.svg)](LICENSE)
-[![Build Status](https://github.com/hyperblast/beefweb/actions/workflows/build.yml/badge.svg)](https://github.com/hyperblast/beefweb/actions/workflows/build.yml)
+Connects [foobar2000](https://www.foobar2000.org) to the
+[Rimokon](https://github.com/damsmcfly/rimokon-for-foobar2000) app for Android.
 
-### Features
-- Lightweight web user interface
-- Playback control
-- Playlist management
-- Music directory browser
-- Real-time UI updates
-- Mobile-friendly responsive design
-- REST-like API for controlling player from your application
+Rimokon Server is a modified version of [Beefweb](https://github.com/hyperblast/beefweb) by Hyperblast
+([MIT License](LICENSE)). It adds:
 
-### Browser support
-- Any recent browser should work
+- the media library: albums, artists, genres, composers, search and recently added albums
+- covers of folders, without any setup
+- small versions of covers, which load faster
 
-### Downloads
-Check out [releases section](https://github.com/hyperblast/beefweb/releases).
+It is unofficial, and not affiliated with the authors of foobar2000 or Beefweb. Please report problems with it here,
+not to them.
 
-### How to install
+## How to install
 
-#### foobar2000
+For foobar2000 on Windows, 32-bit and 64-bit.
 
-Open `foo_beefweb-*.fb2k-component` with foobar2000, you will be asked to install the plugin.
+1. Download `foo_rimokon.fb2k-component` from the [releases](https://github.com/damsmcfly/rimokon-server/releases).
+2. In foobar2000, open _File > Preferences > Components_, click _Install..._, choose the file, and let foobar2000 restart.
+3. In _Preferences > Tools > Rimokon Server_, add your music directories. They are what the app shows as Folders.
+4. If Windows asks, allow foobar2000 on private networks.
+5. Open Rimokon on your phone and tap _Find on my network_.
 
-Alternatively open preferences window, select _Components_ section, click _Install..._ or _+_ , select downloaded `foo_beefweb-*.fb2k-component` file.
+### If you have Beefweb already
 
-#### DeaDBeeF for Linux
+Both can be installed at the same time. They have separate settings and ports: 8890 for Rimokon Server, 8880 for
+Beefweb. Rimokon also works with Beefweb alone, but without the additions above.
 
-Unpack `ddb_beefweb-*.tar.xz` to `$HOME/.local/lib/deadbeef`.
+## Security
 
-Alternatively if you use universal `deadbeef-static_*.deb` package you can install matching universal deb of beefweb:
+The connection isn't encrypted. Don't make the port reachable from the internet. If others use your network,
+set a password in the settings.
 
-```
-$ sudo dpkg -i deadbeef-beefweb_*.deb
-```
+## For developers
 
-#### DeaDBeeF for macOS
+The HTTP API is that of Beefweb, with additions. See its [definition](docs/player-api.yml), the
+[advanced configuration](docs/advanced-config.md) and the [building instructions](docs/building.md).
+Beefweb's web interface is included, at `http://localhost:8890`.
 
-Unpack `ddb_beefweb-*.zip` to `$HOME/Library/Application Support/Deadbeef/Plugins`.
+The changes are on the branch `library`; `master` is the original.
 
-### How to use
-Point your browser to `http://localhost:8880` and enjoy your web interface.
-
-If you enabled remote connections on plugin configuration screen
-you'll be able to connect from remote computer/phone as well.
-In this case IP address of computer where player is installed should be used instead of `localhost`.
-
-To allow browsing and adding files via web interface
-specify music directories in plugin configuration screen.
-For DeaDBeeF multiple music directories should be separated with `;`.
-
-See [advanced configuration guide](docs/advanced-config.md) to unlock hidden developer features.
-
-### Donations
-
-If you like this project [feel free to donate](https://hyperblast.org/donate/). Any amount is appreciated.
-
-### Peer projects
-
-[beefweb_dotnet](https://github.com/hyperblast/beefweb_dotnet) project provides command line client
-as well as client library for .NET.
-
-### Screenshots
-![Main web interface on Linux](https://user-images.githubusercontent.com/19171756/44335589-a3286180-a47d-11e8-8db4-fd7708e262c6.png)
-
-![Configuration screen for DeaDBeeF](https://user-images.githubusercontent.com/19171756/34526667-40ce832a-f0b4-11e7-8918-16180b6a66ad.png)
-
-![Main web interface on Windows](https://user-images.githubusercontent.com/19171756/44335572-93108200-a47d-11e8-9ab4-7e51771353cf.png)
-
-![Configuration screen for foobar2000](https://user-images.githubusercontent.com/19171756/44335583-9c015380-a47d-11e8-9934-639503538f8e.png)
-
-### How to build
-
-See [building instructions](docs/building.md).
-
-### HTTP API
-Swagger API definition is [available](https://hyperblast.org/beefweb/api).
+If you like this, [Beefweb's author accepts donations](https://hyperblast.org/donate/) too.

@@ -39,7 +39,7 @@ $ cpack -G ZIP # or TXZ
 
 `ddb_beefweb-*.zip` will be created in `build/Release`.
 
-On macOS `foo_beefweb-*.zip` will be created as well.
+On macOS `foo_rimokon-*.zip` will be created as well.
 
 To make installable foobar2000 package change file extension from `.zip` to `.fb2k-component`.
 
@@ -99,7 +99,7 @@ And create package:
 > cpack -C Release
 ```
 
-`foo_beefweb-*.zip` will be created in `build\Release` directory.
+`foo_rimokon-*.zip` will be created in `build\Release` directory.
 
 To make installable foobar2000 package change file extension from `.zip` to `.fb2k-component`.
 

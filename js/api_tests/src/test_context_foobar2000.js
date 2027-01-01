@@ -49,9 +49,9 @@ class PlayerController
                 this.pluginDir = path.join(
                     this.profileDir,
                     version.endsWith('-x64') ? 'user-components-x64' : 'user-components',
-                    'foo_beefweb');
+                    'foo_rimokon');
 
-                this.pluginFile = 'foo_beefweb.dll';
+                this.pluginFile = 'foo_rimokon.dll';
             },
 
             mac()
@@ -60,8 +60,8 @@ class PlayerController
 
                 this.command = path.join(playerDir, 'foobar2000.app');
                 this.profileDir = path.join(HOME, 'Library/foobar2000-v2');
-                this.pluginDir = path.join(this.profileDir, 'user-components', 'foo_beefweb');
-                this.pluginFile = 'foo_beefweb.component';
+                this.pluginDir = path.join(this.profileDir, 'user-components', 'foo_rimokon');
+                this.pluginFile = 'foo_rimokon.component';
             }
         });
 

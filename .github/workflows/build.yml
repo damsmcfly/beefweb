@@ -172,14 +172,14 @@ jobs:
         pkg_mac_arm=$(pwd)/input/*-macos-arm64.$pkg_ext
         pkg_mac_x64=$(pwd)/input/*-macos-x86_64.$pkg_ext
         pkg_universal=$(pwd)/output/$(basename $pkg_mac_arm -macos-arm64.$pkg_ext).$pkg_ext
-        mac_binary=mac/foo_beefweb.component/Contents/MacOS/foo_beefweb
+        mac_binary=mac/foo_rimokon.component/Contents/MacOS/foo_rimokon
         mkdir -p work/lipo work/pkg output
         unzip -d work/lipo/arm -j $pkg_mac_arm $mac_binary
         unzip -d work/lipo/x64 -j $pkg_mac_x64 $mac_binary
         unzip -d work/pkg $pkg_mac_arm
         unzip -d work/pkg $pkg_windows_x32
-        unzip -d work/pkg $pkg_windows_x64 x64/foo_beefweb.dll
-        lipo -create work/lipo/arm/foo_beefweb work/lipo/x64/foo_beefweb \
+        unzip -d work/pkg $pkg_windows_x64 x64/foo_rimokon.dll
+        lipo -create work/lipo/arm/foo_rimokon work/lipo/x64/foo_rimokon \
              -output work/pkg/$mac_binary
         lipo -info work/pkg/$mac_binary
         (cd work/pkg && zip -r -9 $pkg_universal *)

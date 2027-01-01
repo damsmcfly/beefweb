@@ -2,15 +2,15 @@
 
 ## Profile directory
 
-Beefweb keeps all settings in `{player_profile_dir}/beefweb/` directory:
-- foobar2000 on Windows: `%APPDATA%\foobar2000-v2\beefweb\`
-- foobar2000 on macOS: `$HOME/Library/foobar2000-v2/beefweb/`
-- DeaDBeeF on Linux/*BSD: `$XDG_CONFIG_HOME/deadbeef/beefweb/` (or `$HOME/.config/deadbeef/beefweb/`)
-- DeaDBeeF on macOS: `$HOME/Library/Preferences/deadbeef/beefweb/`
+Rimokon Server keeps all settings in `{player_profile_dir}/rimokon/` directory:
+- foobar2000 on Windows: `%APPDATA%\foobar2000-v2\rimokon\`
+- foobar2000 on macOS: `$HOME/Library/foobar2000-v2/rimokon/`
+- DeaDBeeF on Linux/*BSD: `$XDG_CONFIG_HOME/deadbeef/rimokon/` (or `$HOME/.config/deadbeef/rimokon/`)
+- DeaDBeeF on macOS: `$HOME/Library/Preferences/deadbeef/rimokon/`
 
 ### Overriding profile directory
 
-If environment variable `BEEFWEB_PROFILE_DIR` is specified, it overrides default beefweb profile directory.
+If environment variable `RIMOKON_PROFILE_DIR` is specified, it overrides default profile directory.
 
 This path must be absolute.
 
@@ -18,11 +18,11 @@ This path must be absolute.
 
 It is possible to serve custom web content (e.g. custom UI) using built-in web server.
 
-If certain file does not exist in bundled web resources corresponding file inside `{beefweb_profile_dir}/webroot/` will be used. 
+If certain file does not exist in bundled web resources corresponding file inside `{rimokon_profile_dir}/webroot/` will be used. 
 
 ## Configuration file
 
-Advanced configuration is performed by editing configuration file stored in `{beefweb_profile_dir}/config.json`.
+Advanced configuration is performed by editing configuration file stored in `{rimokon_profile_dir}/config.json`.
 
 If setting is specified in configuration file, it overrides setting in UI.
 
@@ -32,23 +32,23 @@ The following options are available:
 
 ```json
 {
-    "port": 8880,
+    "port": 8890,
     "allowRemote": true,
     "musicDirs": [],
     "authRequired": false,
     "authUser": "",
     "authPassword": "",
     "webRoot": "{beefweb_binary_dir}/beefweb.root/",
-    "altWebRoot": "{beefweb_profile_dir}/webroot/",
+    "altWebRoot": "{rimokon_profile_dir}/webroot/",
     "urlMappings": {},
     "responseHeaders": {},
-    "clientConfigDir": "{beefweb_profile_dir}/clientconfig/"
+    "clientConfigDir": "{rimokon_profile_dir}/clientconfig/"
 }
 ```
 
 ### Non-absolute paths
 
-Non-absolute paths in configuration file are resolved relative to Beefweb profile directory.
+Non-absolute paths in configuration file are resolved relative to Rimokon Server profile directory.
 
 ### Network settings
 

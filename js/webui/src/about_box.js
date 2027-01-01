@@ -33,12 +33,12 @@ class AboutBox_ extends React.PureComponent
                     </svg>
                     <div className='about-box-info'>
                         <div>{title} v{version}</div>
-                        <div>Beefweb v{pluginVersion}</div>
+                        <div>Rimokon Server v{pluginVersion}, based on Beefweb</div>
                     </div>
                 </div>
                 <div className='settings-section'>
                     <a href='https://hyperblast.org/donate/' className='dialog-link' target='_blank'>Donate to author</a>
-                    <a href='https://github.com/hyperblast/beefweb/' className='dialog-link' target='_blank'>GitHub</a>
+                    <a href='https://github.com/damsmcfly/rimokon-server' className='dialog-link' target='_blank'>GitHub</a>
                     <a href='third-party-licenses.txt' className='dialog-link' target='_blank'>Third-party licenses</a>
                     <a href='https://hyperblast.org/beefweb/api/' className='dialog-link' target='_blank'>API documentation</a>
                 </div>

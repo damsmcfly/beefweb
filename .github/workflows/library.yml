@@ -5,6 +5,8 @@ on:
   push:
     branches:
     - library
+  release:
+    types: [published]
   workflow_dispatch:
 
 permissions:
@@ -62,6 +64,9 @@ jobs:
 
     runs-on: ubuntu-latest
 
+    permissions:
+      contents: write
+
     # Packages are uploaded before running tests
     if: ${{ !cancelled() }}
 
@@ -80,11 +85,18 @@ jobs:
       run: |
         mkdir -p work output
         unzip -q -d work input/*-windows-x86.fb2k-component
-        unzip -q -o -d work input/*-windows-x86_64.fb2k-component x64/foo_beefweb.dll
-        cd work && zip -q -r -9 ../output/foo_beefweb.fb2k-component * && unzip -l ../output/foo_beefweb.fb2k-component | grep dll
+        unzip -q -o -d work input/*-windows-x86_64.fb2k-component x64/foo_rimokon.dll
+        cd work && zip -q -r -9 ../output/foo_rimokon.fb2k-component * && unzip -l ../output/foo_rimokon.fb2k-component | grep dll
 
     - uses: actions/upload-artifact@v4
       with:
-        name: foo_beefweb
+        name: foo_rimokon
         if-no-files-found: error
         path: output/*.fb2k-component
+
+    - name: Attach to the release
+      if: github.event_name == 'release'
+      env:
+        GH_TOKEN: ${{ github.token }}
+        TAG: ${{ github.event.release.tag_name }}
+      run: gh release upload "$TAG" output/foo_rimokon.fb2k-component --clobber -R "$GITHUB_REPOSITORY"

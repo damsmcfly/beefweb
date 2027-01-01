@@ -236,7 +236,7 @@ export function callBySystem(arg0, arg1)
 
 export async function writePluginSettings(profileDir, settings)
 {
-    const pluginConfigDir = path.join(profileDir, 'beefweb');
+    const pluginConfigDir = path.join(profileDir, 'rimokon');
 
     await mkdirp(path.join(pluginConfigDir, 'clientconfig'));
 
