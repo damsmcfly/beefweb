@@ -46,3 +46,12 @@ If you like this, [Beefweb's author accepts donations](https://hyperblast.org/do
 
 Rimokon Server is unofficial, and not affiliated with the authors of foobar2000 or Beefweb. Please report problems with it
 here, not to them.
+
+## License
+
+Copyright © 2026 Damien Gosset ([sweeep.fr](https://www.sweeep.fr/))\
+Based on Beefweb, Copyright © 2015-2026 Hyperblast
+
+Rimokon Server is free software under the [MIT License](https://github.com/damsmcfly/rimokon-server/blob/library/LICENSE).
+You may use, change and share it, as long as you keep the
+copyright notice and the license with it.
