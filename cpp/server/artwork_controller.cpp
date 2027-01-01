@@ -1,4 +1,6 @@
 #include "artwork_controller.hpp"
+#include "artwork_helpers.hpp"
+#include "async_response.hpp"
 #include "file_system.hpp"
 #include "settings.hpp"
 #include "log.hpp"
@@ -10,8 +12,9 @@
 
 namespace msrv {
 
-ArtworkController::ArtworkController(Request* request, Player* player, const ContentTypeMap& contentTypes)
-    : ControllerBase(request), player_(player), contentTypes_(contentTypes)
+ArtworkController::ArtworkController(
+    Request* request, Player* player, WorkQueue* utilityQueue, const ContentTypeMap& contentTypes)
+    : ControllerBase(request), player_(player), utilityQueue_(utilityQueue), contentTypes_(contentTypes)
 {
 }
 
@@ -34,6 +37,24 @@ ResponsePtr ArtworkController::getArtwork()
 
     query.playlist = param<PlaylistRef>("plref");
     query.index = param<int32_t>("index");
+
+    auto size = getArtworkSize(this);
+
+    if (size > 0)
+    {
+        if (auto reader = player_->createArtworkReader(query))
+        {
+            auto contentTypes = &contentTypes_;
+
+            return runInQueue(utilityQueue_, [reader, size, contentTypes]() -> ResponsePtr {
+                auto artwork = reader();
+
+                return !artwork.fileData.empty()
+                    ? makeArtworkResponse(std::move(artwork.fileData), size, *contentTypes)
+                    : getNotFoundResponse();
+            });
+        }
+    }
 
     auto responseFuture = player_->fetchArtwork(query).then(
         boost::launch::sync, [this](boost::unique_future<ArtworkResult> resultFuture) {
@@ -83,12 +104,13 @@ ResponsePtr ArtworkController::getNotFoundResponse()
 }
 
 void ArtworkController::defineRoutes(
-    Router* router, WorkQueue* workQueue, Player* player, const ContentTypeMap& contentTypes)
+    Router* router, WorkQueue* workQueue, WorkQueue* utilityQueue, Player* player,
+    const ContentTypeMap& contentTypes)
 {
     auto routes = router->defineRoutes<ArtworkController>();
 
     routes.createWith([=](Request* request) {
-        return new ArtworkController(request, player, contentTypes);
+        return new ArtworkController(request, player, utilityQueue, contentTypes);
     });
 
     routes.useWorkQueue(workQueue);

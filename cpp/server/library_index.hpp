@@ -27,6 +27,8 @@ struct LibraryTrack
     int32_t discNumber = 0;
     int32_t trackNumber = 0;
     double duration = 0;
+    int64_t added = 0;    // unix time, zero if the player does not know it
+    int64_t modified = 0; // the same for modification of the file
 };
 
 enum class LibraryGroupType
@@ -62,12 +64,17 @@ struct LibraryGroup
     int32_t albumCount = 0;
     int32_t trackCount = 0;
     double duration = 0;
+    int64_t added = 0;    // of the newest track
+    int64_t modified = 0; // of the first track
     LibraryItemRef firstTrack; // represents the group, e.g. for getting artwork
 };
 
 // Lower case without accents, so that "husker du" finds "Hüsker Dü".
 // Input is UTF-8, unknown characters are preserved as they are.
 std::string foldText(const std::string& text);
+
+// Reads "2024-12-31 23:59:59" in local time zone, returns zero if it is anything else
+int64_t parseLocalTime(const std::string& text);
 
 // Immutable once created, so it could be used by multiple threads at the same time.
 // Text comparison ignores case and accents.

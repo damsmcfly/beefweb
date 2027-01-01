@@ -1,5 +1,8 @@
 #include "library_index.hpp"
 
+#include <stdio.h>
+#include <time.h>
+
 #include <algorithm>
 #include <map>
 #include <tuple>
@@ -218,6 +221,25 @@ std::string foldText(const std::string& text)
     return result;
 }
 
+int64_t parseLocalTime(const std::string& text)
+{
+    tm time = {};
+
+    auto count = ::sscanf(
+        text.c_str(), "%4d-%2d-%2d %2d:%2d:%2d",
+        &time.tm_year, &time.tm_mon, &time.tm_mday, &time.tm_hour, &time.tm_min, &time.tm_sec);
+
+    if (count != 6 || time.tm_year < 1971 || time.tm_mon < 1 || time.tm_mon > 12)
+        return 0;
+
+    time.tm_year -= 1900;
+    time.tm_mon -= 1;
+    time.tm_isdst = -1;
+
+    auto result = static_cast<int64_t>(::mktime(&time));
+    return result > 0 ? result : 0;
+}
+
 LibraryIndex::NameId LibraryIndex::NamePool::add(const std::string& name)
 {
     auto folded = foldText(name);
@@ -419,6 +441,7 @@ std::vector<LibraryGroup> LibraryIndex::getGroups(LibraryGroupType type, const L
             data = &groups[std::move(key)];
             data->group.name = pool.name(id);
             data->group.firstTrack = entry.track.ref;
+            data->group.modified = entry.track.modified;
 
             if (artistId != NO_NAME)
                 data->group.artist = artists_.name(artistId);
@@ -428,6 +451,7 @@ std::vector<LibraryGroup> LibraryIndex::getGroups(LibraryGroupType type, const L
 
         group.trackCount++;
         group.duration += entry.track.duration;
+        group.added = std::max(group.added, entry.track.added);
 
         if (artistId != NO_NAME && group.date.empty())
             group.date = entry.track.date;

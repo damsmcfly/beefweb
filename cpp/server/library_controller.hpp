@@ -1,5 +1,6 @@
 #pragma once
 
+#include "album_dates.hpp"
 #include "controller.hpp"
 #include "library_index.hpp"
 #include "player_api.hpp"
@@ -47,10 +48,17 @@ public:
     // Should be called from player thread
     std::shared_ptr<Snapshot> getSnapshot();
 
+    // Kept when library is changed, since most of the albums stay the same
+    const std::shared_ptr<AlbumDates>& albumDates() const
+    {
+        return albumDates_;
+    }
+
 private:
     Player* player_;
     int64_t revision_ = -1;
     std::shared_ptr<Snapshot> snapshot_;
+    std::shared_ptr<AlbumDates> albumDates_ = std::make_shared<AlbumDates>();
 
     MSRV_NO_COPY_AND_ASSIGN(LibraryIndexCache);
 };
@@ -89,6 +97,7 @@ private:
     Range getRange();
 
     ResponsePtr getGroups(LibraryGroupType type);
+    ResponsePtr getRecentAlbums();
 
     Context context_;
 

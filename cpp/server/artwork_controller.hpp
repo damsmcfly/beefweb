@@ -13,16 +13,21 @@ class Router;
 
 class ContentTypeMap;
 
+class WorkQueue;
+
 class ArtworkController : public ControllerBase
 {
 public:
-    ArtworkController(Request* request, Player* player, const ContentTypeMap& contentTypes);
+    ArtworkController(
+        Request* request, Player* player, WorkQueue* utilityQueue, const ContentTypeMap& contentTypes);
     ~ArtworkController();
 
     ResponsePtr getCurrentArtwork();
     ResponsePtr getArtwork();
 
-    static void defineRoutes(Router* router, WorkQueue* workQueue, Player* player, const ContentTypeMap& contentTypes);
+    static void defineRoutes(
+        Router* router, WorkQueue* workQueue, WorkQueue* utilityQueue, Player* player,
+        const ContentTypeMap& contentTypes);
 
 private:
     static ResponsePtr getNotFoundResponse();
@@ -30,6 +35,7 @@ private:
     ResponsePtr getResponse(ArtworkResult* result);
 
     Player* player_;
+    WorkQueue* utilityQueue_;
     const ContentTypeMap& contentTypes_;
 
     MSRV_NO_COPY_AND_ASSIGN(ArtworkController);

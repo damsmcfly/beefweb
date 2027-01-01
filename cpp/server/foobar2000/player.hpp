@@ -106,9 +106,13 @@ public:
     boost::unique_future<ArtworkResult> fetchCurrentArtwork() override;
     boost::unique_future<ArtworkResult> fetchArtwork(const ArtworkQuery& query) override;
 
+    ArtworkReader createArtworkReader(const ArtworkQuery& query) override;
+    ArtworkResult fetchFileArtwork(const std::string& path) override;
+
     LibraryInfo getLibraryInfo() override;
     LibraryReader createLibraryReader() override;
     ArtworkResult fetchLibraryArtwork(const LibraryItemRef& item) override;
+    int64_t getLibraryFileTime(const std::string& path) override;
     void addLibraryItems(
         const PlaylistRef& plref, const std::vector<LibraryItemRef>& items, AddItemsOptions options) override;
 

@@ -60,12 +60,12 @@ void ServerHost::reconfigure(SettingsDataPtr settings)
     PlayQueueController::defineRoutes(router, playerQueue, player_);
     OutputsController::defineRoutes(router, playerQueue, player_, settings);
     QueryController::defineRoutes(router, playerQueue, player_, &dispatcher_, settings);
-    ArtworkController::defineRoutes(router, playerQueue, player_, contentTypes_);
+    ArtworkController::defineRoutes(router, playerQueue, &utilityQueue_, player_, contentTypes_);
 
     LibraryController::defineRoutes(
         router, {player_, playerQueue, &utilityQueue_, &libraryCache_, &contentTypes_, settings});
 
-    BrowserController::defineRoutes(router, &utilityQueue_, settings);
+    BrowserController::defineRoutes(router, &utilityQueue_, player_, contentTypes_, settings);
     StaticController::defineRoutes(router, &utilityQueue_, settings, contentTypes_);
     ClientConfigController::defineRoutes(router, &utilityQueue_, settings);
 

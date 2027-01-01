@@ -11,6 +11,7 @@ describe('library api', () => {
         assert.equal(library.isAvailable, false);
         assert.equal(library.isReady, false);
         assert.ok(typeof library.revision === 'number');
+        assert.ok(library.features.includes('folderArtwork'));
     });
 
     test.each(['albums', 'artists', 'genres', 'composers', 'tracks'])('get %s when not available', async (name) => {

@@ -106,9 +106,12 @@ include_directories(
 
 set(
     CORE_SOURCES
+    album_dates.cpp album_dates.hpp
     artwork_controller.cpp artwork_controller.hpp
+    artwork_helpers.hpp
     asio.hpp
     asio_adapters.cpp asio_adapters.hpp
+    async_response.cpp async_response.hpp
     base64.cpp base64.hpp
     basic_auth_filter.cpp basic_auth_filter.hpp
     beast.hpp
@@ -130,8 +133,10 @@ set(
     defines.hpp
     file_system.cpp file_system.hpp
     fnv_hash.hpp
+    folder_artwork.cpp folder_artwork.hpp
     gzip.cpp gzip.hpp
     http.cpp http.hpp
+    image_scaler.cpp image_scaler.hpp
     json.hpp
     library_controller.cpp library_controller.hpp
     library_index.cpp library_index.hpp
@@ -172,6 +177,7 @@ if(OS_POSIX)
         ${CORE_SOURCES}
         charset_posix.cpp
         file_system_posix.cpp
+        image_scaler_posix.cpp
         system_posix.cpp
     )
 
@@ -188,11 +194,12 @@ if(OS_WINDOWS)
         ${CORE_SOURCES}
         charset_windows.cpp
         file_system_windows.cpp
+        image_scaler_windows.cpp
         safe_windows.h
         system_windows.cpp
     )
 
-    set(SYSTEM_LIBRARIES "")
+    set(SYSTEM_LIBRARIES "windowscodecs.lib;ole32.lib")
 endif()
 
 set(

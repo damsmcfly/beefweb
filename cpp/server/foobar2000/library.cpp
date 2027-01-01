@@ -1,4 +1,5 @@
 #include "player.hpp"
+#include "charset.hpp"
 
 #include <atomic>
 #include <stdlib.h>
@@ -73,7 +74,18 @@ int32_t getNumber(const file_info& info, const char* field)
     return value ? static_cast<int32_t>(::strtol(value, nullptr, 10)) : 0;
 }
 
-LibraryTrack makeTrack(const metadb_handle_ptr& handle)
+constexpr int64_t toUnixTime(t_filetimestamp time)
+{
+    // Counted in 100 ns units since 1601
+    constexpr t_filetimestamp UNIX_EPOCH = 116444736000000000ULL;
+
+    return time != filetimestamp_invalid && time > UNIX_EPOCH
+        ? static_cast<int64_t>((time - UNIX_EPOCH) / 10000000)
+        : 0;
+}
+
+LibraryTrack makeTrack(
+    const metadb_handle_ptr& handle, const service_ptr_t<titleformat_object>& addedFormat, pfc::string8* buffer)
 {
     LibraryTrack track;
 
@@ -93,6 +105,11 @@ LibraryTrack makeTrack(const metadb_handle_ptr& handle)
     track.discNumber = getNumber(info, "DISCNUMBER");
     track.trackNumber = getNumber(info, "TRACKNUMBER");
     track.duration = info.get_length();
+    track.modified = toUnixTime(handle->get_filestats().m_timestamp);
+
+    // Provided by playback statistics component, if it is installed
+    if (addedFormat.is_valid() && handle->format_title(nullptr, *buffer, addedFormat, nullptr))
+        track.added = parseLocalTime(buffer->get_ptr());
 
     if (track.title.empty())
         track.title = pfc::string_filename(track.ref.path.c_str()).get_ptr();
@@ -132,7 +149,11 @@ LibraryReader PlayerImpl::createLibraryReader()
     auto handles = std::make_shared<metadb_handle_list>();
     library_manager::get()->get_all_items(*handles);
 
-    return [handles] {
+    service_ptr_t<titleformat_object> addedFormat;
+    titleFormatCompiler_->compile(addedFormat, "[%added%]");
+
+    return [handles, addedFormat] {
+        pfc::string8 buffer;
         std::vector<LibraryTrack> tracks;
         auto count = handles->get_count();
         auto& aborter = fb2k::mainAborter();
@@ -145,7 +166,7 @@ LibraryReader PlayerImpl::createLibraryReader()
             if (i % 1000 == 0)
                 aborter.check();
 
-            tracks.emplace_back(makeTrack((*handles)[i]));
+            tracks.emplace_back(makeTrack((*handles)[i], addedFormat, &buffer));
         }
 
         return tracks;
@@ -155,6 +176,51 @@ LibraryReader PlayerImpl::createLibraryReader()
 ArtworkResult PlayerImpl::fetchLibraryArtwork(const LibraryItemRef& item)
 {
     return readArtwork(getHandle(item), fb2k::mainAborter());
+}
+
+ArtworkResult PlayerImpl::fetchFileArtwork(const std::string& path)
+{
+    LibraryItemRef item;
+    pfc::string8 canonicalPath;
+
+    filesystem::g_get_canonical_path(path.c_str(), canonicalPath);
+    item.path = canonicalPath.get_ptr();
+
+    return readArtwork(getHandle(item), fb2k::mainAborter());
+}
+
+ArtworkReader PlayerImpl::createArtworkReader(const ArtworkQuery& query)
+{
+    auto playlist = playlists_->getIndex(query.playlist);
+    metadb_handle_ptr handle;
+
+    if (!playlistManager_->playlist_get_item_handle(handle, playlist, query.index))
+        throw InvalidRequestException("playlist item index is out of range");
+
+    return [this, handle] { return readArtwork(handle, fb2k::mainAborter()); };
+}
+
+int64_t PlayerImpl::getLibraryFileTime(const std::string& path)
+{
+    fb2k::mainAborter().check();
+
+#ifdef MSRV_OS_WINDOWS
+    pfc::string8 nativePath;
+
+    if (!extract_native_path_ex(path.c_str(), nativePath))
+        return 0;
+
+    WIN32_FILE_ATTRIBUTE_DATA data;
+
+    if (!::GetFileAttributesExW(utf8To16(nativePath.get_ptr()).c_str(), GetFileExInfoStandard, &data))
+        return 0;
+
+    return toUnixTime(
+        (static_cast<t_filetimestamp>(data.ftCreationTime.dwHighDateTime) << 32)
+        | data.ftCreationTime.dwLowDateTime);
+#else
+    return 0;
+#endif
 }
 
 void PlayerImpl::addLibraryItems(

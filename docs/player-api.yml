@@ -766,6 +766,21 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/FileSystemEntriesResponse'
+  /browser/artwork:
+    get:
+      tags: [browser]
+      summary: Get picture which represents a directory
+      description: |
+        Looks for cover.*, folder.* or front.*, then artwork of tracks, then other pictures,
+        then does the same in subdirectories
+      parameters:
+        - {in: query, name: path, required: true, schema: {type: string}}
+        - $ref: '#/components/parameters/artworkSize'
+      responses:
+        200:
+          description: Success
+        404:
+          description: No artwork found
   /artwork/current:
     get:
       tags:
@@ -798,6 +813,8 @@ paths:
         required: true
         schema:
           type: integer
+      - $ref: '#/components/parameters/artworkSize'
+
       responses:
         200:
           description: Success
@@ -825,6 +842,12 @@ paths:
         - $ref: '#/components/parameters/libraryQuery'
         - $ref: '#/components/parameters/libraryOffset'
         - $ref: '#/components/parameters/libraryCount'
+        - in: query
+          name: sort
+          description: |
+            "added" returns the newest albums first and adds unix time to each of them. While time is being read
+            in background the result is empty and has "pending" property with progress, repeat the request later.
+          schema: {type: string, enum: [name, added], default: name}
       responses:
         200:
           description: Success
@@ -895,6 +918,7 @@ paths:
       parameters:
         - {in: query, name: path, required: true, schema: {type: string}}
         - {in: query, name: subsong, schema: {type: integer, default: 0}}
+        - $ref: '#/components/parameters/artworkSize'
       responses:
         200:
           description: Success
@@ -987,6 +1011,11 @@ paths:
           content: {}
 components:
   parameters:
+    artworkSize:
+      in: query
+      name: size
+      description: Scale to this size of the shorter side in pixels (Windows only), by default returns original image
+      schema: {type: integer, minimum: 0, maximum: 2000}
     libraryArtist: {in: query, name: artist, description: Artist or album artist, schema: {type: string}}
     libraryAlbum: {in: query, name: album, description: Album title, schema: {type: string}}
     libraryGenre: {in: query, name: genre, description: Genre, schema: {type: string}}

@@ -5,8 +5,11 @@ set(
     RUNNER_SOURCES
     runner.cpp
     test_main.hpp
+    album_dates_tests.cpp
     base64_tests.cpp
     fnv_hash_tests.cpp
+    folder_artwork_tests.cpp
+    image_scaler_tests.cpp
     library_index_tests.cpp
     parsing_tests.cpp
     router_tests.cpp

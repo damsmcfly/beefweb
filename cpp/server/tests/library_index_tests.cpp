@@ -56,6 +56,31 @@ std::vector<std::string> names(const std::vector<LibraryGroup>& groups)
 
 using Strings = std::vector<std::string>;
 
+TEST_CASE("library dates")
+{
+    REQUIRE(parseLocalTime("") == 0);
+    REQUIRE(parseLocalTime("?") == 0);
+    REQUIRE(parseLocalTime("2024-05") == 0);
+    REQUIRE(parseLocalTime("2024-05-02 10:00:30") - parseLocalTime("2024-05-01 09:00:00") == 25 * 3600 + 30);
+
+    auto tracks = makeTracks();
+    tracks[1].added = 20;
+    tracks[2].added = 10;
+    tracks[2].modified = 5;
+
+    LibraryIndex index(std::move(tracks));
+    LibraryFilter filter;
+    filter.hasAlbum = true;
+    filter.album = "zen arcade";
+
+    auto albums = index.getGroups(LibraryGroupType::ALBUMS, filter);
+
+    REQUIRE(albums.size() == 1);
+    REQUIRE(albums[0].firstTrack.path == "z1");
+    REQUIRE(albums[0].added == 20);
+    REQUIRE(albums[0].modified == 5);
+}
+
 TEST_CASE("library index")
 {
     LibraryIndex index(makeTracks());

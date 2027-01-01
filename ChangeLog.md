@@ -1,5 +1,6 @@
 # Changes in v0.11 (not released)
 - Add media library API: browse, search and get artwork (foobar2000 only)
+- Add API for getting the newest albums, scaled artwork and artwork of directories
 - Add macOS support
 - Rework mobile layout: make elements larger and better positioned, support swiping between views
 - Rework column editor: add support for subrows and basic formatting, each layout is now configured separately

@@ -1,10 +1,13 @@
 #include "library_controller.hpp"
+#include "async_response.hpp"
 #include "content_type_map.hpp"
-#include "log.hpp"
+#include "artwork_helpers.hpp"
 #include "player_api_parsers.hpp"
 #include "player_api_json.hpp"
 #include "router.hpp"
 #include "work_queue.hpp"
+
+#include <algorithm>
 
 namespace msrv {
 
@@ -12,33 +15,6 @@ namespace {
 
 constexpr int32_t DEFAULT_COUNT = 100;
 constexpr int32_t MAX_COUNT = 5000;
-
-ResponsePtr runSafely(const std::function<ResponsePtr()>& action)
-{
-    try
-    {
-        return action();
-    }
-    catch (InvalidRequestException& ex)
-    {
-        return Response::error(HttpStatus::S_400_BAD_REQUEST, ex.what());
-    }
-    catch (std::exception& ex)
-    {
-        logError("library request failed: %s", ex.what());
-        return Response::error(HttpStatus::S_500_SERVER_ERROR, ex.what());
-    }
-}
-
-ResponsePtr runInQueue(WorkQueue* queue, std::function<ResponsePtr()> action)
-{
-    auto promise = std::make_shared<boost::promise<ResponsePtr>>();
-    auto result = promise->get_future();
-
-    queue->enqueue([promise, action] { promise->set_value(runSafely(action)); });
-
-    return Response::async(std::move(result));
-}
 
 Json refToJson(const LibraryItemRef& ref)
 {
@@ -193,7 +169,9 @@ ResponsePtr LibraryController::getInfo()
     return Response::json({{"library", {
         {"isAvailable", info.isAvailable},
         {"isReady", info.isReady},
-        {"revision", info.revision}
+        {"revision", info.revision},
+        // Allows clients to detect what is supported by this version
+        {"features", {"artworkSize", "folderArtwork", "recentAlbums"}}
     }}});
 }
 
@@ -214,8 +192,57 @@ ResponsePtr LibraryController::getGroups(LibraryGroupType type)
     });
 }
 
+ResponsePtr LibraryController::getRecentAlbums()
+{
+    checkAvailable();
+
+    auto filter = getFilter();
+    auto range = getRange();
+    auto snapshot = context_.cache->getSnapshot();
+    auto dates = context_.cache->albumDates();
+    auto player = context_.player;
+    auto queue = context_.utilityQueue;
+
+    return runInQueue(queue, [=]() -> ResponsePtr {
+        auto albums = snapshot->get()->getGroups(LibraryGroupType::ALBUMS, filter);
+
+        auto progress = dates->resolve(
+            &albums,
+            [player](const std::string& path) { return player->getLibraryFileTime(path); },
+            [queue](std::function<void()> task) { queue->enqueue(std::move(task)); });
+
+        if (!progress.isReady)
+        {
+            return Response::json({{"groups", {
+                {"offset", 0},
+                {"totalCount", 0},
+                {"items", Json::array()},
+                {"pending", {{"done", progress.done}, {"total", progress.total}}}
+            }}});
+        }
+
+        std::stable_sort(albums.begin(), albums.end(), [](const LibraryGroup& left, const LibraryGroup& right) {
+            return left.added > right.added;
+        });
+
+        return makePage("groups", albums, range, [](const LibraryGroup& album) {
+            auto json = groupToJson(album, LibraryGroupType::ALBUMS);
+            json["added"] = album.added;
+            return json;
+        });
+    });
+}
+
 ResponsePtr LibraryController::getAlbums()
 {
+    auto sort = optionalParam<std::string>("sort", "name");
+
+    if (sort == "added")
+        return getRecentAlbums();
+
+    if (sort != "name")
+        throw InvalidRequestException("invalid sort order: " + sort);
+
     return getGroups(LibraryGroupType::ALBUMS);
 }
 
@@ -256,6 +283,7 @@ ResponsePtr LibraryController::getArtwork()
     checkAvailable();
 
     auto ref = getItemRef();
+    auto size = getArtworkSize(this);
     auto snapshot = context_.cache->getSnapshot();
     auto player = context_.player;
     auto contentTypes = context_.contentTypes;
@@ -270,8 +298,7 @@ ResponsePtr LibraryController::getArtwork()
         if (artwork.fileData.empty())
             return Response::error(HttpStatus::S_404_NOT_FOUND, "no artwork found");
 
-        const auto& contentType = contentTypes->byHeader(artwork.fileData);
-        return Response::data(std::move(artwork.fileData), contentType);
+        return makeArtworkResponse(std::move(artwork.fileData), size, *contentTypes);
     });
 }
 

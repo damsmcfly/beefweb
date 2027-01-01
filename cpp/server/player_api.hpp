@@ -439,6 +439,8 @@ struct OutputsInfo
     }
 };
 
+using ArtworkReader = std::function<ArtworkResult()>;
+
 struct LibraryInfo
 {
     bool isAvailable = false;
@@ -579,6 +581,21 @@ public:
     virtual boost::unique_future<ArtworkResult> fetchCurrentArtwork() = 0;
     virtual boost::unique_future<ArtworkResult> fetchArtwork(const ArtworkQuery& query) = 0;
 
+    // Gets artwork without blocking player thread. Should be called from player thread, the result from any thread.
+    // Returns empty function if that is not supported.
+    virtual ArtworkReader createArtworkReader(const ArtworkQuery& query)
+    {
+        (void) query;
+        return ArtworkReader();
+    }
+
+    // Gets artwork of a file on disk. Could be called from any thread.
+    virtual ArtworkResult fetchFileArtwork(const std::string& path)
+    {
+        (void) path;
+        return ArtworkResult();
+    }
+
     // Library API
 
     virtual LibraryInfo getLibraryInfo()
@@ -596,6 +613,14 @@ public:
     {
         (void) item;
         return ArtworkResult();
+    }
+
+    // Returns creation time of a file in the library (unix time), or zero if it is not known.
+    // Could be called from any thread.
+    virtual int64_t getLibraryFileTime(const std::string& path)
+    {
+        (void) path;
+        return 0;
     }
 
     virtual void addLibraryItems(
