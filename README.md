@@ -10,9 +10,6 @@ Rimokon Server is a modified version of [Beefweb](https://github.com/hyperblast/
 - covers of folders, without any setup
 - small versions of covers, which load faster
 
-It is unofficial, and not affiliated with the authors of foobar2000 or Beefweb. Please report problems with it here,
-not to them.
-
 ## How to install
 
 For foobar2000 on Windows, 32-bit and 64-bit.
@@ -42,3 +39,8 @@ Beefweb's web interface is included, at `http://localhost:8890`.
 The changes are on the branch `library`; `master` is the original.
 
 If you like this, [Beefweb's author accepts donations](https://hyperblast.org/donate/) too.
+
+## Disclaimer
+
+Rimokon Server is unofficial, and not affiliated with the authors of foobar2000 or Beefweb. Please report problems with it
+here, not to them.
