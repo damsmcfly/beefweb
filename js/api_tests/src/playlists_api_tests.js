@@ -84,7 +84,10 @@ describe('playlists api', () => {
             return playlistSearch.indexes;
         };
 
-        assert.deepEqual(await search('%tracknumber% IS 2'), [1]);
+        // One compares text, the other one numbers
+        assert.deepEqual(await search('%tracknumber% IS 02'), [1]);
+        assert.deepEqual(await search('%tracknumber% EQUAL 2'), [1]);
+        assert.deepEqual(await search('Part 3'), [2]);
         assert.deepEqual(await search('%tracknumber% GREATER 1'), [1, 2]);
         assert.deepEqual(await search('%tracknumber% GREATER 9'), []);
         assert.deepEqual(await search('%tracknumber% GREATER'), []);
