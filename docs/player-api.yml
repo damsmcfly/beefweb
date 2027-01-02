@@ -351,6 +351,26 @@ paths:
         204:
           description: Success
           content: {}
+  /playlists/{playlistId}/search:
+    get:
+      tags: [playlists]
+      summary: Find items by any tag, or by a query in the syntax of the player
+      parameters:
+        - {in: path, name: playlistId, required: true, description: Playlist id or index, schema: {type: string}}
+        - {in: query, name: search, required: true, description: Words or query, schema: {type: string}}
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  playlistSearch:
+                    type: object
+                    properties:
+                      indexes: {type: array, items: {type: integer}}
+
   /playlists/{playlistId}/items/{range}:
     get:
       tags:

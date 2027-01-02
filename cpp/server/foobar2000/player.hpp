@@ -112,6 +112,7 @@ public:
     LibraryInfo getLibraryInfo() override;
     LibraryReader createLibraryReader() override;
     LibrarySearch createLibrarySearch(const std::string& query) override;
+    PlaylistSearch createPlaylistSearch(const PlaylistRef& plref, const std::string& query) override;
     ArtworkResult fetchLibraryArtwork(const LibraryItemRef& item) override;
     int64_t getLibraryFileTime(const std::string& path) override;
     void addLibraryItems(

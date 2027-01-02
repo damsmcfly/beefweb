@@ -128,6 +128,42 @@ LibraryTrack makeTrack(
     return track;
 }
 
+// Returns null if the query is not valid, such as half of a query while the user is still typing
+search_filter_v2::ptr createSearchFilter(const std::string& query)
+{
+    try
+    {
+        return search_filter_manager_v2::get()->create_ex(
+            query.c_str(),
+            nullptr,
+            search_filter_manager_v2::KFlagAllowSort | search_filter_manager_v2::KFlagSuppressNotify);
+    }
+    catch (std::exception&)
+    {
+        return search_filter_v2::ptr();
+    }
+}
+
+std::vector<int32_t> findItems(const search_filter_v2::ptr& filter, const metadb_handle_list& handles)
+{
+    std::vector<int32_t> result;
+    auto count = handles.get_count();
+
+    if (count == 0)
+        return result;
+
+    std::unique_ptr<bool[]> matches(new bool[count]());
+    filter->test_multi_ex(handles, matches.get(), fb2k::mainAborter());
+
+    for (t_size i = 0; i < count; i++)
+    {
+        if (matches[i])
+            result.push_back(static_cast<int32_t>(i));
+    }
+
+    return result;
+}
+
 metadb_handle_ptr getHandle(const LibraryItemRef& ref)
 {
     metadb_handle_ptr handle;
@@ -186,20 +222,7 @@ LibraryReader PlayerImpl::createLibraryReader()
 
 LibrarySearch PlayerImpl::createLibrarySearch(const std::string& query)
 {
-    search_filter_v2::ptr filter;
-
-    try
-    {
-        filter = search_filter_manager_v2::get()->create_ex(
-            query.c_str(),
-            nullptr,
-            search_filter_manager_v2::KFlagAllowSort | search_filter_manager_v2::KFlagSuppressNotify);
-    }
-    catch (std::exception&)
-    {
-        // Half of a query is not valid yet, while the user is still typing
-        return LibrarySearch();
-    }
+    auto filter = createSearchFilter(query);
 
     if (filter.is_empty())
         return LibrarySearch();
@@ -209,27 +232,32 @@ LibrarySearch PlayerImpl::createLibrarySearch(const std::string& query)
 
     return [filter, handles] {
         std::vector<LibraryItemRef> result;
-        auto count = handles->get_count();
 
-        if (count == 0)
-            return result;
-
-        std::unique_ptr<bool[]> matches(new bool[count]());
-        filter->test_multi_ex(*handles, matches.get(), fb2k::mainAborter());
-
-        for (t_size i = 0; i < count; i++)
+        for (auto index : findItems(filter, *handles))
         {
-            if (!matches[i])
-                continue;
-
+            auto& handle = (*handles)[index];
             LibraryItemRef ref;
-            ref.path = (*handles)[i]->get_path();
-            ref.subsong = static_cast<int32_t>((*handles)[i]->get_subsong_index());
+            ref.path = handle->get_path();
+            ref.subsong = static_cast<int32_t>(handle->get_subsong_index());
             result.push_back(std::move(ref));
         }
 
         return result;
     };
+}
+
+PlaylistSearch PlayerImpl::createPlaylistSearch(const PlaylistRef& plref, const std::string& query)
+{
+    auto playlist = playlists_->getIndex(plref);
+    auto filter = createSearchFilter(query);
+
+    if (filter.is_empty())
+        return PlaylistSearch();
+
+    auto handles = std::make_shared<metadb_handle_list>();
+    playlistManager_->playlist_get_all_items(playlist, *handles);
+
+    return [filter, handles] { return findItems(filter, *handles); };
 }
 
 ArtworkResult PlayerImpl::fetchLibraryArtwork(const LibraryItemRef& item)

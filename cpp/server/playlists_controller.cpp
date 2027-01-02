@@ -1,4 +1,5 @@
 #include "playlists_controller.hpp"
+#include "async_response.hpp"
 #include "file_system.hpp"
 #include "settings.hpp"
 #include "log.hpp"
@@ -34,8 +35,9 @@ boost::optional<std::string> stripFileScheme(const std::string& url)
 
 }
 
-PlaylistsController::PlaylistsController(Request* request, Player* player, SettingsDataPtr settings)
-    : ControllerBase(request), player_(player), settings_(std::move(settings))
+PlaylistsController::PlaylistsController(
+    Request* request, Player* player, WorkQueue* utilityQueue, SettingsDataPtr settings)
+    : ControllerBase(request), player_(player), utilityQueue_(utilityQueue), settings_(std::move(settings))
 {
 }
 
@@ -62,6 +64,16 @@ ResponsePtr PlaylistsController::getPlaylistItems()
     auto items = player_->getPlaylistItems(plref, range, query.get());
 
     return Response::json({{"playlistItems", items}});
+}
+
+ResponsePtr PlaylistsController::searchPlaylist()
+{
+    auto search = player_->createPlaylistSearch(param<PlaylistRef>("plref"), param<std::string>("search"));
+
+    return runInQueue(utilityQueue_, [search] {
+        auto indexes = search ? search() : std::vector<int32_t>();
+        return Response::json({{"playlistSearch", {{"indexes", indexes}}}});
+    });
 }
 
 ResponsePtr PlaylistsController::addPlaylist()
@@ -254,11 +266,12 @@ void PlaylistsController::sortItems()
         optionalParam<bool>("desc", false));
 }
 
-void PlaylistsController::defineRoutes(Router* router, WorkQueue* workQueue, Player* player, SettingsDataPtr settings)
+void PlaylistsController::defineRoutes(
+    Router* router, WorkQueue* workQueue, WorkQueue* utilityQueue, Player* player, SettingsDataPtr settings)
 {
     auto routes = router->defineRoutes<PlaylistsController>();
 
-    routes.createWith([=](Request* request) { return new PlaylistsController(request, player, settings); });
+    routes.createWith([=](Request* request) { return new PlaylistsController(request, player, utilityQueue, settings); });
     routes.useWorkQueue(workQueue);
     routes.setPrefix("api/playlists");
 
@@ -285,6 +298,7 @@ void PlaylistsController::defineRoutes(Router* router, WorkQueue* workQueue, Pla
     routes.post(":plref/:targetPlref/items/move", &PlaylistsController::moveItemsBetweenPlaylists);
     routes.post(":plref/:targetPlref/items/copy", &PlaylistsController::copyItemsBetweenPlaylists);
 
+    routes.get(":plref/search", &PlaylistsController::searchPlaylist);
     routes.get(":plref/items/:range", &PlaylistsController::getPlaylistItems);
 }
 

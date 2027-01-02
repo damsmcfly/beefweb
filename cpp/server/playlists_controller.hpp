@@ -10,15 +10,18 @@ class Player;
 
 class Router;
 
+class WorkQueue;
+
 class PlaylistsController : public ControllerBase
 {
 public:
-    PlaylistsController(Request* request, Player* player, SettingsDataPtr settings);
+    PlaylistsController(Request* request, Player* player, WorkQueue* utilityQueue, SettingsDataPtr settings);
     ~PlaylistsController();
 
     ResponsePtr getPlaylist();
     ResponsePtr getPlaylists();
     ResponsePtr getPlaylistItems();
+    ResponsePtr searchPlaylist();
 
     ResponsePtr addPlaylist();
     void removePlaylist();
@@ -40,7 +43,8 @@ public:
 
     void sortItems();
 
-    static void defineRoutes(Router* router, WorkQueue* workQueue, Player* player, SettingsDataPtr settings);
+    static void defineRoutes(
+        Router* router, WorkQueue* workQueue, WorkQueue* utilityQueue, Player* player, SettingsDataPtr settings);
 
 private:
     std::string validateAndNormalizeItem(const std::string& item);
@@ -51,6 +55,7 @@ private:
     }
 
     Player* player_;
+    WorkQueue* utilityQueue_;
     SettingsDataPtr settings_;
 
     MSRV_NO_COPY_AND_ASSIGN(PlaylistsController);

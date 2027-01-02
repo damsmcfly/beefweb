@@ -454,6 +454,9 @@ using LibraryReader = std::function<std::vector<LibraryTrack>()>;
 // Finds items of the library, could be called from any thread
 using LibrarySearch = std::function<std::vector<LibraryItemRef>()>;
 
+// Returns indexes of matching items, could be called from any thread
+using PlaylistSearch = std::function<std::vector<int32_t>()>;
+
 using PlayerStatePtr = std::unique_ptr<PlayerState>;
 using ColumnsQueryPtr = std::unique_ptr<ColumnsQuery>;
 using PlayerEventsCallback = std::function<void(PlayerEvents)>;
@@ -617,6 +620,14 @@ public:
     {
         (void) query;
         return LibrarySearch();
+    }
+
+    // The same for items of a playlist
+    virtual PlaylistSearch createPlaylistSearch(const PlaylistRef& plref, const std::string& query)
+    {
+        (void) plref;
+        (void) query;
+        return PlaylistSearch();
     }
 
     // Could be called from any thread

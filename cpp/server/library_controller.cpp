@@ -186,7 +186,7 @@ ResponsePtr LibraryController::getInfo()
         {"isReady", info.isReady},
         {"revision", info.revision},
         // Allows clients to detect what is supported by this version
-        {"features", {"artworkSize", "folderArtwork", "recentAlbums", "labels", "search"}}
+        {"features", {"artworkSize", "folderArtwork", "recentAlbums", "labels", "search", "playlistSearch"}}
     }}});
 }
 

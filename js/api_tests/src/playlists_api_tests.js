@@ -74,6 +74,22 @@ describe('playlists api', () => {
         assert.deepEqual(result4.items, []);
     });
 
+    test('search playlist', async () => {
+        await client.addPlaylistItems(0, [tracks.t1]);
+        await client.addPlaylistItems(0, [tracks.t2]);
+        await client.addPlaylistItems(0, [tracks.t3]);
+
+        const search = async (text) => {
+            const { playlistSearch } = await client.get(`api/playlists/0/search?search=${encodeURIComponent(text)}`);
+            return playlistSearch.indexes;
+        };
+
+        assert.deepEqual(await search('%tracknumber% IS 2'), [1]);
+        assert.deepEqual(await search('%tracknumber% GREATER 1'), [1, 2]);
+        assert.deepEqual(await search('%tracknumber% GREATER 9'), []);
+        assert.deepEqual(await search('%tracknumber% GREATER'), []);
+    });
+
     test('add playlist simple', async () => {
         await client.addPlaylist();
 
