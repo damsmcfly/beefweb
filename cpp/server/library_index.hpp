@@ -25,7 +25,11 @@ struct LibraryTrack
     std::string date;
     std::vector<std::string> genres;
     std::vector<std::string> composers;
+    std::vector<std::string> styles;
     std::vector<std::string> labels;
+    // Values of the tags, if there could be several
+    std::vector<std::string> artists;
+    std::vector<std::string> albumArtists;
     int32_t discNumber = 0;
     int32_t trackNumber = 0;
     double duration = 0;
@@ -40,6 +44,7 @@ enum class LibraryGroupType
     GENRES,
     COMPOSERS,
     LABELS,
+    STYLES,
 };
 
 // Conditions which are not set (has* == false) match everything
@@ -50,6 +55,7 @@ struct LibraryFilter
     bool hasGenre = false;
     bool hasComposer = false;
     bool hasLabel = false;
+    bool hasStyle = false;
     bool hasRef = false;
 
     std::string artist;
@@ -57,6 +63,7 @@ struct LibraryFilter
     std::string genre;
     std::string composer;
     std::string label;
+    std::string style;
     LibraryItemRef ref;
     std::string query; // words in names of groups, or in title, artist and album of tracks
 
@@ -103,7 +110,7 @@ public:
     // Sorted by album artist, date, album, disc and track number
     std::vector<const LibraryTrack*> getTracks(const LibraryFilter& filter) const;
 
-    // Sorted by name. Tracks with missing genre, composer, label or album do not belong to any group.
+    // Sorted by name. Tracks with missing genre, composer, label, style or album do not belong to any group.
     std::vector<LibraryGroup> getGroups(LibraryGroupType type, const LibraryFilter& filter) const;
 
     const LibraryTrack* find(const LibraryItemRef& ref) const;
@@ -140,13 +147,16 @@ private:
         LibraryTrack track;
         std::string foldedTitle;
         std::string albumDate;
-        bool isJoined = false; // has no album artist, but others on the same album
+        NameId previousAlbumArtist = NO_NAME; // only if it was replaced to keep the album together
+        std::vector<NameId> artists;
+        std::vector<NameId> albumArtists;
         NameId artist = NO_NAME;
         NameId albumArtist = NO_NAME;
         NameId album = NO_NAME;
         std::vector<NameId> genres;
         std::vector<NameId> composers;
         std::vector<NameId> labels;
+        std::vector<NameId> styles;
     };
 
     struct ResolvedFilter
@@ -157,6 +167,7 @@ private:
         NameId genre = NO_NAME;
         NameId composer = NO_NAME;
         NameId label = NO_NAME;
+        NameId style = NO_NAME;
         const LibraryTrack* track = nullptr;
         std::vector<std::string> words;
         std::vector<std::string> searchWords;
@@ -175,6 +186,7 @@ private:
     NamePool genres_;
     NamePool composers_;
     NamePool labels_;
+    NamePool styles_;
     std::unordered_map<std::string, size_t> byRef_;
 };
 

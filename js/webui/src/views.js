@@ -15,6 +15,7 @@ const KINDS = {
     albums: { title: 'Albums', icon: 'album' },
     artists: { title: 'Artists', icon: 'person', key: 'artist' },
     genres: { title: 'Genres', icon: 'genres', key: 'genre' },
+    styles: { title: 'Styles', icon: 'style', key: 'style' },
     composers: { title: 'Composers', icon: 'composer', key: 'composer' },
     labels: { title: 'Labels', icon: 'label', key: 'label' }
 };
@@ -31,7 +32,7 @@ export const link = (view, params) => {
     return `#/${view}${query && '?' + query}`;
 };
 
-const filterOf = (params) => Object.fromEntries(['artist', 'album', 'genre', 'composer', 'label']
+const filterOf = (params) => Object.fromEntries(['artist', 'album', 'genre', 'style', 'composer', 'label']
     .filter((name) => params.has(name)).map((name) => [name, params.get(name)]));
 
 const nameOf = (text) => text || 'Unknown';
@@ -97,7 +98,7 @@ function card({ href, title, text, src, placeholder, show, play })
 
 const cardWidth = (width) => width < 600 ? 140 : width > 1500 ? 190 : 160;
 
-/** An artist, genre, composer or label. */
+/** An artist, genre, style, composer or label. */
 function groupItem(kind, group)
 {
     const { key, icon: placeholder } = KINDS[kind];
@@ -231,8 +232,10 @@ function groups(kind, { title, filter = {}, isTop } = {})
             await loadAll(JSON.stringify([kind, filter]), (offset, n) => api.libraryGroups(kind, { ...filter, offset, count: n }), (items, isDone) => {
                 if (!ctx.isCurrent()) return false;
                 if (!items.length) {
-                    place.replaceChildren(message(kind === 'labels'
-                        ? 'No labels found. They come from the tags PUBLISHER, LABEL or ORGANIZATION of your files.' : 'Nothing here'));
+                    place.replaceChildren(message({
+                        labels: 'No labels found. They come from the tags PUBLISHER, LABEL or ORGANIZATION of your files.',
+                        styles: 'No styles found. They come from the tag STYLE of your files.'
+                    }[kind] ?? 'Nothing here'));
                     return;
                 }
                 count.textContent = isDone ? plural(items.length, kind.slice(0, -1)) : 'Loading…';
@@ -978,7 +981,7 @@ function settings(ctx)
 export const VIEWS = {
     playing, queue, playlists, playlist, media, recent, folders, tracks, album, search, settings,
     ...Object.fromEntries(Object.keys(KINDS).map((kind) => [kind, groups(kind, { isTop: true })])),
-    ...Object.fromEntries(['artist', 'genre', 'composer', 'label'].map((key) => [key, onePage(key)]))
+    ...Object.fromEntries(['artist', 'genre', 'style', 'composer', 'label'].map((key) => [key, onePage(key)]))
 };
 
 /** The item of the menu a view belongs to. */
@@ -986,6 +989,6 @@ export function sectionOf(view, params)
 {
     if (view === 'album') return 'albums';
     if (view === 'playlist') return `playlist:${params.get('id')}`;
-    if (view === 'tracks') return `${['genre', 'composer', 'label', 'artist'].find((key) => params.has(key)) ?? 'artist'}s`;
+    if (view === 'tracks') return `${['genre', 'style', 'composer', 'label', 'artist'].find((key) => params.has(key)) ?? 'artist'}s`;
     return KINDS[`${view}s`] ? `${view}s` : view;
 }

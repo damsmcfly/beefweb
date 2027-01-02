@@ -101,7 +101,10 @@ LibraryTrack makeTrack(
     track.albumArtist = getValue(info, "ALBUM ARTIST");
     track.album = getValue(info, "ALBUM");
     track.date = getValue(info, "DATE");
+    track.artists = getValues(info, "ARTIST");
+    track.albumArtists = getValues(info, "ALBUM ARTIST");
     track.genres = getValues(info, "GENRE");
+    track.styles = getValues(info, "STYLE");
     track.composers = getValues(info, "COMPOSER");
 
     // There is no common name for this tag

@@ -8,7 +8,7 @@ Connects [foobar2000](https://www.foobar2000.org) to the
 Rimokon Server is a modified version of [Beefweb](https://github.com/hyperblast/beefweb) by Hyperblast
 ([MIT License](LICENSE)). It adds:
 
-- the media library: albums, artists, genres, composers, labels, search and recently added albums
+- the media library: albums, artists, genres, styles, composers, labels, search and recently added albums
 - search in all tags, which also understands the queries of foobar2000
 - covers of folders, without any setup
 - small versions of covers, which load faster

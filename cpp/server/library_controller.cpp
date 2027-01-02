@@ -144,6 +144,7 @@ LibraryFilter LibraryController::getFilter()
     getValue("genre", &filter.hasGenre, &filter.genre);
     getValue("composer", &filter.hasComposer, &filter.composer);
     getValue("label", &filter.hasLabel, &filter.label);
+    getValue("style", &filter.hasStyle, &filter.style);
     getValue("path", &filter.hasRef, &filter.ref.path);
 
     filter.ref.subsong = optionalParam<int32_t>("subsong", 0);
@@ -186,7 +187,7 @@ ResponsePtr LibraryController::getInfo()
         {"isReady", info.isReady},
         {"revision", info.revision},
         // Allows clients to detect what is supported by this version
-        {"features", {"artworkSize", "folderArtwork", "recentAlbums", "labels", "search", "playlistSearch", "trackInfo"}}
+        {"features", {"artworkSize", "folderArtwork", "recentAlbums", "labels", "search", "playlistSearch", "trackInfo", "styles"}}
     }}});
 }
 
@@ -278,6 +279,11 @@ ResponsePtr LibraryController::getComposers()
     return getGroups(LibraryGroupType::COMPOSERS);
 }
 
+ResponsePtr LibraryController::getStyles()
+{
+    return getGroups(LibraryGroupType::STYLES);
+}
+
 ResponsePtr LibraryController::getLabels()
 {
     return getGroups(LibraryGroupType::LABELS);
@@ -352,9 +358,9 @@ ResponsePtr LibraryController::addToPlaylist()
     auto filter = getFilter();
 
     if (!filter.hasArtist && !filter.hasAlbum && !filter.hasGenre && !filter.hasComposer && !filter.hasLabel
-        && !filter.hasRef)
+        && !filter.hasStyle && !filter.hasRef)
     {
-        throw InvalidRequestException("one of artist, album, genre, composer, label or path parameters is required");
+        throw InvalidRequestException("one of artist, album, genre, composer, label, style or path parameters is required");
     }
 
     auto options = AddItemsOptions::NONE;
@@ -415,6 +421,7 @@ void LibraryController::defineRoutes(Router* router, Context context)
     routes.get("artists", &LibraryController::getArtists);
     routes.get("genres", &LibraryController::getGenres);
     routes.get("composers", &LibraryController::getComposers);
+    routes.get("styles", &LibraryController::getStyles);
     routes.get("labels", &LibraryController::getLabels);
     routes.get("tracks", &LibraryController::getTracks);
     routes.get("track-info", &LibraryController::getTrackInfo);

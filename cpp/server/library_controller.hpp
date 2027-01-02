@@ -85,6 +85,7 @@ public:
     ResponsePtr getGenres();
     ResponsePtr getComposers();
     ResponsePtr getLabels();
+    ResponsePtr getStyles();
     ResponsePtr getTracks();
     ResponsePtr getTrackInfo();
     ResponsePtr getArtwork();

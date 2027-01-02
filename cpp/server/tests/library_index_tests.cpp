@@ -123,6 +123,106 @@ TEST_CASE("albums without album artist")
     }
 }
 
+TEST_CASE("album artists which differ")
+{
+    auto make = [](const char* path, int track, const char* artist, const char* albumArtist, const char* album = "X") {
+        auto result = makeTrack(path, path, artist, album, "2000", track, {}, albumArtist);
+        result.artists = {artist};
+        if (*albumArtist)
+            result.albumArtists = {albumArtist};
+        return result;
+    };
+
+    auto albums = [](std::vector<LibraryTrack> tracks) {
+        Strings result;
+        LibraryIndex index(std::move(tracks));
+        for (auto& album : index.getGroups(LibraryGroupType::ALBUMS, LibraryFilter()))
+            result.push_back(album.name + " / " + album.artist + " / " + std::to_string(album.trackCount));
+        return result;
+    };
+
+    SECTION("credits")
+    {
+        std::vector<LibraryTrack> tracks = {
+            make("R\\M\\Disc 1\\a", 1, "Mahler", "Conductor A, Engineer B"),
+            make("R\\M\\Disc 1\\b", 2, "Mahler", "Conductor A"),
+            make("R\\M\\Disc 2\\c", 1, "Mahler", "Conductor A, Tape C"),
+        };
+        REQUIRE(albums(tracks) == Strings({"X / Mahler / 3"}));
+
+        LibraryIndex index(tracks);
+        REQUIRE(paths(index.getTracks(LibraryFilter())) == Strings({"R\\M\\Disc 1\\a", "R\\M\\Disc 1\\b", "R\\M\\Disc 2\\c"}));
+        LibraryFilter filter;
+        filter.hasArtist = filter.hasAlbum = true;
+        filter.artist = "conductor a, tape c";
+        filter.album = "X";
+        REQUIRE(index.getTracks(filter).size() == 3);
+    }
+
+    SECTION("spelling")
+    {
+        REQUIRE(albums({
+            make("M/a", 1, "The Beatles", "The Beatles"), make("M/b", 2, "The Beatles", "The Beatles"),
+            make("M/c", 3, "Beatles", "Beatles"), make("M/d", 4, "The Beatles", ""),
+        }) == Strings({"X / The Beatles / 4"}));
+        REQUIRE(albums({make("M/a", 1, "A", "Various"), make("M/b", 2, "B", ""), make("M/c", 3, "C", "Various")})
+            == Strings({"X / Various / 3"}));
+    }
+
+    SECTION("different albums")
+    {
+        REQUIRE(albums({
+            make("M/a", 1, "ABBA", "ABBA"), make("M/b", 2, "Queen", "Queen"),
+            make("M/c", 1, "C", "C", "Other"), make("M/d", 2, "D", "D", "Another"),
+        }).size() == 4);
+        REQUIRE(albums({make("M/a", 1, "ABBA", "ABBA"), make("M/b", 1, "Queen", "Queen")}).size() == 2);
+        REQUIRE(albums({make("M/Live/a", 1, "ABBA", "ABBA"), make("M/Cds/b", 2, "Queen", "Queen")}).size() == 2);
+    }
+}
+
+TEST_CASE("several artists")
+{
+    std::vector<LibraryTrack> tracks = {
+        makeTrack("a", "One", "Eric Right, BKRSCLB", "Arm", "2020", 1),
+        makeTrack("b", "Two", "Eric Right, BKRSCLB", "Arm", "2020", 2),
+        makeTrack("D/c", "Three", "Eric Right", "Solo", "2021", 1),
+        makeTrack("E/d", "Four", "Earth, Wind & Fire", "Fire", "1970", 1),
+    };
+    tracks[0].artists = tracks[1].artists = {"Eric Right", "BKRSCLB"};
+    tracks[2].artists = {"Eric Right"};
+    tracks[3].artists = {"Earth, Wind & Fire"};
+    tracks[0].styles = {"Bebop", "Choral"};
+    tracks[2].styles = {"bebop"};
+
+    LibraryIndex index(tracks);
+    LibraryFilter filter;
+    auto artists = index.getGroups(LibraryGroupType::ARTISTS, filter);
+    REQUIRE(names(artists) == Strings({"BKRSCLB", "Earth, Wind & Fire", "Eric Right"}));
+    REQUIRE(artists[0].trackCount == 2);
+    REQUIRE(artists[0].albumCount == 1);
+    REQUIRE(artists[2].trackCount == 3);
+    REQUIRE(artists[2].albumCount == 2);
+
+    auto albums = index.getGroups(LibraryGroupType::ALBUMS, filter);
+    REQUIRE(names(albums) == Strings({"Arm", "Fire", "Solo"}));
+    REQUIRE(albums[0].artist == "Eric Right, BKRSCLB");
+
+    auto styles = index.getGroups(LibraryGroupType::STYLES, filter);
+    REQUIRE(names(styles) == Strings({"Bebop", "Choral"}));
+    REQUIRE(styles[0].trackCount == 2);
+
+    filter.hasArtist = true;
+    filter.artist = "bkrsclb";
+    REQUIRE(names(index.getGroups(LibraryGroupType::ALBUMS, filter)) == Strings({"Arm"}));
+    filter.artist = "Eric Right, BKRSCLB";
+    REQUIRE(index.getTracks(filter).size() == 2);
+
+    LibraryFilter styleFilter;
+    styleFilter.hasStyle = true;
+    styleFilter.style = "Bebop";
+    REQUIRE(index.getTracks(styleFilter).size() == 2);
+}
+
 TEST_CASE("library dates")
 {
     REQUIRE(parseLocalTime("") == 0);
