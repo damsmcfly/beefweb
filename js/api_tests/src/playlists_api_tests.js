@@ -87,7 +87,9 @@ describe('playlists api', () => {
         // One compares text, the other one numbers
         assert.deepEqual(await search('%tracknumber% IS 02'), [1]);
         assert.deepEqual(await search('%tracknumber% EQUAL 2'), [1]);
-        assert.deepEqual(await search('Part 3'), [2]);
+        // Words may be in different tags
+        assert.deepEqual(await search('hyperblast ambient'), [0, 1, 2]);
+        assert.deepEqual(await search('hyperblast classical'), []);
         assert.deepEqual(await search('%tracknumber% GREATER 1'), [1, 2]);
         assert.deepEqual(await search('%tracknumber% GREATER 9'), []);
         assert.deepEqual(await search('%tracknumber% GREATER'), []);
