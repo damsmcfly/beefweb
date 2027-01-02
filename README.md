@@ -11,7 +11,7 @@ Rimokon Server is a modified version of [Beefweb](https://github.com/hyperblast/
 - the media library: albums, artists, genres, composers, labels, search and recently added albums
 - covers of folders, without any setup
 - small versions of covers, which load faster
-- a web interface which looks like the app, for computers, iPhones and everything else with a browser
+- a web interface which looks like the app, for computers, phones and everything else with a browser
 
 ## How to install
 
@@ -27,6 +27,11 @@ For foobar2000 on Windows, 32-bit and 64-bit.
 
 Open `http://localhost:8890` on the computer with foobar2000. On other devices in your network, use the address of that computer
 instead of `localhost`, for example `http://192.168.1.5:8890`. There is nothing to install.
+
+<p>
+  <img src="docs/screenshots/web-playing.png" alt="Playing, in the browser" width="49%">
+  <img src="docs/screenshots/web-recently-added.png" alt="Recently added, in the browser" width="49%">
+</p>
 
 ### If you have Beefweb already
 
