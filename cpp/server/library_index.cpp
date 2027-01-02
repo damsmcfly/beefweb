@@ -365,6 +365,18 @@ LibraryIndex::ResolvedFilter LibraryIndex::resolve(const LibraryFilter& filter) 
     }
 
     result.words = splitWords(foldText(filter.query));
+    result.searchWords = splitWords(foldText(filter.search));
+
+    if (!result.searchWords.empty())
+    {
+        result.found.reserve(filter.found.size());
+
+        for (auto& ref : filter.found)
+        {
+            if (auto track = find(ref))
+                result.found.insert(track);
+        }
+    }
 
     return result;
 }
@@ -389,7 +401,12 @@ bool LibraryIndex::matches(const Entry& entry, const ResolvedFilter& filter) con
     if (filter.composer != NO_NAME && !hasId(entry.composers, filter.composer))
         return false;
 
-    return filter.label == NO_NAME || hasId(entry.labels, filter.label);
+    if (filter.label != NO_NAME && !hasId(entry.labels, filter.label))
+        return false;
+
+    return filter.searchWords.empty()
+        || filter.found.count(&entry.track) != 0
+        || matchesWords(entry, filter.searchWords);
 }
 
 bool LibraryIndex::matchesWords(const Entry& entry, const std::vector<std::string>& words) const

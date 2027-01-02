@@ -154,6 +154,31 @@ TEST_CASE("library index")
         REQUIRE(labeled.getTracks(filter).empty());
     }
 
+    SECTION("search of the player")
+    {
+        // Words work even if the player finds nothing
+        filter.search = "zen";
+        REQUIRE(paths(index.getTracks(filter)) == Strings({"z1", "z2", "z3"}));
+        REQUIRE(names(index.getGroups(LibraryGroupType::ALBUMS, filter)) == Strings({"Zen Arcade"}));
+
+        // Found by other tags
+        filter.search = "%date% IS 1984";
+        REQUIRE(index.getTracks(filter).empty());
+
+        LibraryItemRef ref;
+        ref.path = "z2";
+        filter.found.push_back(ref);
+        ref.path = "unknown";
+        filter.found.push_back(ref);
+        REQUIRE(paths(index.getTracks(filter)) == Strings({"z2"}));
+        REQUIRE(names(index.getGroups(LibraryGroupType::ALBUMS, filter)) == Strings({"Zen Arcade"}));
+
+        // Together with other conditions
+        filter.hasAlbum = true;
+        filter.album = "Something else";
+        REQUIRE(index.getTracks(filter).empty());
+    }
+
     SECTION("tracks of an album")
     {
         filter.hasArtist = filter.hasAlbum = true;

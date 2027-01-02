@@ -94,6 +94,7 @@ public:
 private:
     void checkAvailable();
     LibraryFilter getFilter();
+    LibrarySearch createSearch(const LibraryFilter& filter);
     LibraryItemRef getItemRef();
     Range getRange();
 

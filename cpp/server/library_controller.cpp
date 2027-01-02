@@ -59,6 +59,14 @@ Json trackToJson(const LibraryTrack& track)
     return json;
 }
 
+LibraryFilter applySearch(LibraryFilter filter, const LibrarySearch& search)
+{
+    if (search)
+        filter.found = search();
+
+    return filter;
+}
+
 template<typename T, typename Func>
 ResponsePtr makePage(const char* name, const std::vector<T>& items, const Range& range, Func toJson)
 {
@@ -140,8 +148,14 @@ LibraryFilter LibraryController::getFilter()
 
     filter.ref.subsong = optionalParam<int32_t>("subsong", 0);
     filter.query = optionalParam<std::string>("query", std::string());
+    filter.search = optionalParam<std::string>("search", std::string());
 
     return filter;
+}
+
+LibrarySearch LibraryController::createSearch(const LibraryFilter& filter)
+{
+    return filter.search.empty() ? LibrarySearch() : context_.player->createLibrarySearch(filter.search);
 }
 
 LibraryItemRef LibraryController::getItemRef()
@@ -172,7 +186,7 @@ ResponsePtr LibraryController::getInfo()
         {"isReady", info.isReady},
         {"revision", info.revision},
         // Allows clients to detect what is supported by this version
-        {"features", {"artworkSize", "folderArtwork", "recentAlbums", "labels"}}
+        {"features", {"artworkSize", "folderArtwork", "recentAlbums", "labels", "search"}}
     }}});
 }
 
@@ -181,13 +195,14 @@ ResponsePtr LibraryController::getGroups(LibraryGroupType type)
     checkAvailable();
 
     auto filter = getFilter();
+    auto search = createSearch(filter);
     auto range = getRange();
     auto snapshot = context_.cache->getSnapshot();
 
     return runInQueue(context_.utilityQueue, [=] {
         auto index = snapshot->get();
 
-        return makePage("groups", index->getGroups(type, filter), range, [type](const LibraryGroup& group) {
+        return makePage("groups", index->getGroups(type, applySearch(filter, search)), range, [type](const LibraryGroup& group) {
             return groupToJson(group, type);
         });
     });
@@ -198,6 +213,7 @@ ResponsePtr LibraryController::getRecentAlbums()
     checkAvailable();
 
     auto filter = getFilter();
+    auto search = createSearch(filter);
     auto range = getRange();
     auto snapshot = context_.cache->getSnapshot();
     auto dates = context_.cache->albumDates();
@@ -205,7 +221,7 @@ ResponsePtr LibraryController::getRecentAlbums()
     auto queue = context_.utilityQueue;
 
     return runInQueue(queue, [=]() -> ResponsePtr {
-        auto albums = snapshot->get()->getGroups(LibraryGroupType::ALBUMS, filter);
+        auto albums = snapshot->get()->getGroups(LibraryGroupType::ALBUMS, applySearch(filter, search));
 
         auto progress = dates->resolve(
             &albums,
@@ -272,13 +288,14 @@ ResponsePtr LibraryController::getTracks()
     checkAvailable();
 
     auto filter = getFilter();
+    auto search = createSearch(filter);
     auto range = getRange();
     auto snapshot = context_.cache->getSnapshot();
 
     return runInQueue(context_.utilityQueue, [=] {
         auto index = snapshot->get();
 
-        return makePage("tracks", index->getTracks(filter), range, [](const LibraryTrack* track) {
+        return makePage("tracks", index->getTracks(applySearch(filter, search)), range, [](const LibraryTrack* track) {
             return trackToJson(*track);
         });
     });

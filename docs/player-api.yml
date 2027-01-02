@@ -841,6 +841,7 @@ paths:
         - $ref: '#/components/parameters/libraryComposer'
         - $ref: '#/components/parameters/libraryLabel'
         - $ref: '#/components/parameters/libraryQuery'
+        - $ref: '#/components/parameters/librarySearch'
         - $ref: '#/components/parameters/libraryOffset'
         - $ref: '#/components/parameters/libraryCount'
         - in: query
@@ -863,6 +864,7 @@ paths:
         - $ref: '#/components/parameters/libraryComposer'
         - $ref: '#/components/parameters/libraryLabel'
         - $ref: '#/components/parameters/libraryQuery'
+        - $ref: '#/components/parameters/librarySearch'
         - $ref: '#/components/parameters/libraryOffset'
         - $ref: '#/components/parameters/libraryCount'
       responses:
@@ -879,6 +881,7 @@ paths:
         - $ref: '#/components/parameters/libraryComposer'
         - $ref: '#/components/parameters/libraryLabel'
         - $ref: '#/components/parameters/libraryQuery'
+        - $ref: '#/components/parameters/librarySearch'
         - $ref: '#/components/parameters/libraryOffset'
         - $ref: '#/components/parameters/libraryCount'
       responses:
@@ -895,6 +898,7 @@ paths:
         - $ref: '#/components/parameters/libraryComposer'
         - $ref: '#/components/parameters/libraryLabel'
         - $ref: '#/components/parameters/libraryQuery'
+        - $ref: '#/components/parameters/librarySearch'
         - $ref: '#/components/parameters/libraryOffset'
         - $ref: '#/components/parameters/libraryCount'
       responses:
@@ -911,6 +915,7 @@ paths:
         - $ref: '#/components/parameters/libraryComposer'
         - $ref: '#/components/parameters/libraryLabel'
         - $ref: '#/components/parameters/libraryQuery'
+        - $ref: '#/components/parameters/librarySearch'
         - $ref: '#/components/parameters/libraryOffset'
         - $ref: '#/components/parameters/libraryCount'
       responses:
@@ -927,6 +932,7 @@ paths:
         - $ref: '#/components/parameters/libraryComposer'
         - $ref: '#/components/parameters/libraryLabel'
         - $ref: '#/components/parameters/libraryQuery'
+        - $ref: '#/components/parameters/librarySearch'
         - $ref: '#/components/parameters/libraryOffset'
         - $ref: '#/components/parameters/libraryCount'
       responses:
@@ -1044,6 +1050,7 @@ components:
     libraryComposer: {in: query, name: composer, description: Composer, schema: {type: string}}
     libraryLabel: {in: query, name: label, description: 'Record label (tag PUBLISHER, LABEL or ORGANIZATION)', schema: {type: string}}
     libraryQuery: {in: query, name: query, description: Words to search for, schema: {type: string}}
+    librarySearch: {in: query, name: search, description: 'Words in any tag, or a query in the syntax of the player', schema: {type: string}}
     libraryOffset: {in: query, name: offset, description: First item to return, schema: {type: integer}}
     libraryCount: {in: query, name: count, description: Maximum number of items to return, schema: {type: integer}}
   schemas:

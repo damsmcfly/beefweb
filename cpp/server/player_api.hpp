@@ -451,6 +451,9 @@ struct LibraryInfo
 // Reads the whole library, could be called from any thread
 using LibraryReader = std::function<std::vector<LibraryTrack>()>;
 
+// Finds items of the library, could be called from any thread
+using LibrarySearch = std::function<std::vector<LibraryItemRef>()>;
+
 using PlayerStatePtr = std::unique_ptr<PlayerState>;
 using ColumnsQueryPtr = std::unique_ptr<ColumnsQuery>;
 using PlayerEventsCallback = std::function<void(PlayerEvents)>;
@@ -606,6 +609,14 @@ public:
     virtual LibraryReader createLibraryReader()
     {
         throw InvalidRequestException("media library is not available");
+    }
+
+    // Searches with query language of the player, which covers all tags.
+    // Returns null if there is none, or if it does not understand the query.
+    virtual LibrarySearch createLibrarySearch(const std::string& query)
+    {
+        (void) query;
+        return LibrarySearch();
     }
 
     // Could be called from any thread

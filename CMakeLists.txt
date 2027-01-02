@@ -7,7 +7,7 @@ endif()
 
 project(
     beefweb
-    VERSION 1.1
+    VERSION 1.3
     HOMEPAGE_URL "https://github.com/damsmcfly/rimokon-server"
 )
 

@@ -9,6 +9,7 @@ Rimokon Server is a modified version of [Beefweb](https://github.com/hyperblast/
 ([MIT License](LICENSE)). It adds:
 
 - the media library: albums, artists, genres, composers, labels, search and recently added albums
+- search in all tags, which also understands the queries of foobar2000
 - covers of folders, without any setup
 - small versions of covers, which load faster
 - a web interface which looks like the app, for computers, phones and everything else with a browser

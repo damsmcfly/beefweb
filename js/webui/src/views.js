@@ -359,19 +359,23 @@ function search(ctx)
     const text = (ctx.params.get('q') ?? '').trim();
     const place = h('div');
     ctx.root.append(heading('Search'), place);
-    if (!text) return place.append(message('Search titles, artists and albums in the whole library.'));
+    if (!text) return place.append(message('Search all tags in the whole library. The queries of foobar2000 work as well, such as %date% GREATER 2020.'));
     load(ctx, place, async () => {
         if (!await libraryReady(ctx, place)) return;
-        const [artists, albums, songs] = await Promise.all([
+        const [artists, named, labels, songs] = await Promise.all([
             api.libraryGroups('artists', { query: text, offset: 0, count: 12 }),
             api.libraryGroups('albums', { query: text, offset: 0, count: 30 }),
-            api.libraryTracks({ query: text, offset: 0, count: 200 })
+            api.libraryGroups('labels', { query: text, offset: 0, count: 12 }),
+            api.libraryTracks({ search: text, offset: 0, count: 200 })
         ]);
+        // If none has this name, those of the tracks are the next best
+        const albums = named.items.length || !songs.items.length ? named : await api.libraryGroups('albums', { search: text, offset: 0, count: 30 });
         if (!ctx.isCurrent()) return;
         const part = (title, items, show) => items.length ? [h('h2', {}, title), show(items)] : [];
         const found = [
             ...part('Artists', artists.items, (items) => grid(items, (item) => groupItem('artists', item))),
             ...part('Albums', albums.items, (items) => grid(items, albumCard)),
+            ...part('Labels', labels.items, (items) => grid(items, (item) => groupItem('labels', item))),
             ...part('Tracks', songs.items, (items) => h('div', { class: 'rows' }, items.map((t) => trackRow(t))))
         ];
         place.replaceChildren(...found.length ? found : [message('No matching tracks')]);

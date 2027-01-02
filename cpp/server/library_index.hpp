@@ -4,6 +4,7 @@
 
 #include <string>
 #include <unordered_map>
+#include <unordered_set>
 #include <vector>
 
 namespace msrv {
@@ -57,7 +58,11 @@ struct LibraryFilter
     std::string composer;
     std::string label;
     LibraryItemRef ref;
-    std::string query;
+    std::string query; // words in names of groups, or in title, artist and album of tracks
+
+    // Tracks which either contain these words or were found by the player
+    std::string search;
+    std::vector<LibraryItemRef> found;
 };
 
 struct LibraryGroup
@@ -152,6 +157,8 @@ private:
         NameId label = NO_NAME;
         const LibraryTrack* track = nullptr;
         std::vector<std::string> words;
+        std::vector<std::string> searchWords;
+        std::unordered_set<const LibraryTrack*> found;
     };
 
     static std::string makeKey(const LibraryItemRef& ref);

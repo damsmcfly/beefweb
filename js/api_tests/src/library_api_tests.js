@@ -13,6 +13,7 @@ describe('library api', () => {
         assert.ok(typeof library.revision === 'number');
         assert.ok(library.features.includes('folderArtwork'));
         assert.ok(library.features.includes('labels'));
+        assert.ok(library.features.includes('search'));
     });
 
     test.each(['albums', 'artists', 'genres', 'composers', 'labels', 'tracks'])('get %s when not available', async (name) => {

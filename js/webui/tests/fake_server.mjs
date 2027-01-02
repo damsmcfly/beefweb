@@ -32,11 +32,11 @@ for (let i = 0; i < FIRST.length * SECOND.length; i++) {
 }
 
 const compare = new Intl.Collator('en').compare;
-const withText = (t, words) => words.every((w) => [t.title, t.artist, t.album].some((v) => v.toLowerCase().includes(w)));
+const withText = (t, words) => words.every((w) => [t.title, t.artist, t.album, t.label ?? ''].some((v) => v.toLowerCase().includes(w)));
 
 function find(q)
 {
-    const words = (q.query ?? '').toLowerCase().split(' ').filter(Boolean);
+    const words = (q.query ?? q.search ?? '').toLowerCase().split(' ').filter(Boolean);
     return library.filter((t) => ['genre', 'composer', 'label', 'album'].every((k) => q[k] === undefined || t[k] === q[k])
         && (q.artist === undefined || t.albumArtist === q.artist) && (q.path === undefined || t.path === q.path && !(t.genre === 'Rock' && q.count)) && withText(t, words));
 }
@@ -165,7 +165,7 @@ function answer(method, parts, q, body)
         if (area === 'browser' && a === 'entries') return { pathSeparator: '\\', entries: files(q.path) };
         if (area === 'browser' && a === 'artwork') return image(q.path);
         if (area === 'library') {
-            if (!a) return { library: { isAvailable: true, isReady: true, revision: 1, features: ['artworkSize', 'folderArtwork', 'recentAlbums', 'labels'] } };
+            if (!a) return { library: { isAvailable: true, isReady: true, revision: 1, features: ['artworkSize', 'folderArtwork', 'recentAlbums', 'labels', 'search'] } };
             if (a === 'artwork') return image(find(q)[0].album);
             if (a === 'tracks') return { tracks: page(find(q), q) };
             if (q.sort === 'added') {

@@ -2,6 +2,7 @@
 #include "charset.hpp"
 
 #include <atomic>
+#include <memory>
 #include <stdlib.h>
 #include <time.h>
 
@@ -180,6 +181,54 @@ LibraryReader PlayerImpl::createLibraryReader()
         }
 
         return tracks;
+    };
+}
+
+LibrarySearch PlayerImpl::createLibrarySearch(const std::string& query)
+{
+    search_filter_v2::ptr filter;
+
+    try
+    {
+        filter = search_filter_manager_v2::get()->create_ex(
+            query.c_str(),
+            nullptr,
+            search_filter_manager_v2::KFlagAllowSort | search_filter_manager_v2::KFlagSuppressNotify);
+    }
+    catch (std::exception&)
+    {
+        // Half of a query is not valid yet, while the user is still typing
+        return LibrarySearch();
+    }
+
+    if (filter.is_empty())
+        return LibrarySearch();
+
+    auto handles = std::make_shared<metadb_handle_list>();
+    library_manager::get()->get_all_items(*handles);
+
+    return [filter, handles] {
+        std::vector<LibraryItemRef> result;
+        auto count = handles->get_count();
+
+        if (count == 0)
+            return result;
+
+        std::unique_ptr<bool[]> matches(new bool[count]());
+        filter->test_multi_ex(*handles, matches.get(), fb2k::mainAborter());
+
+        for (t_size i = 0; i < count; i++)
+        {
+            if (!matches[i])
+                continue;
+
+            LibraryItemRef ref;
+            ref.path = (*handles)[i]->get_path();
+            ref.subsong = static_cast<int32_t>((*handles)[i]->get_subsong_index());
+            result.push_back(std::move(ref));
+        }
+
+        return result;
     };
 }
 
