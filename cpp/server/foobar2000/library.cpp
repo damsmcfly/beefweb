@@ -260,6 +260,27 @@ PlaylistSearch PlayerImpl::createPlaylistSearch(const PlaylistRef& plref, const 
     return [filter, handles] { return findItems(filter, *handles); };
 }
 
+std::vector<std::string> PlayerImpl::getLibraryColumns(const LibraryItemRef& item, ColumnsQuery* query)
+{
+    auto queryImpl = dynamic_cast<ColumnsQueryImpl*>(query);
+    if (!queryImpl)
+        throw std::logic_error("ColumnsQueryImpl is required");
+
+    std::vector<std::string> result;
+    result.reserve(queryImpl->columns.size());
+
+    auto handle = getHandle(item);
+    pfc::string8 buffer;
+
+    for (auto& column : queryImpl->columns)
+    {
+        handle->format_title(nullptr, buffer, column, nullptr);
+        result.emplace_back(buffer.get_ptr(), buffer.get_length());
+    }
+
+    return result;
+}
+
 ArtworkResult PlayerImpl::fetchLibraryArtwork(const LibraryItemRef& item)
 {
     return readArtwork(getHandle(item), fb2k::mainAborter());

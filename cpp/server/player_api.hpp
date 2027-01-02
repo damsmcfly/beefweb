@@ -631,6 +631,14 @@ public:
     }
 
     // Could be called from any thread
+    virtual std::vector<std::string> getLibraryColumns(const LibraryItemRef& item, ColumnsQuery* query)
+    {
+        (void) item;
+        (void) query;
+        return std::vector<std::string>();
+    }
+
+    // Could be called from any thread
     virtual ArtworkResult fetchLibraryArtwork(const LibraryItemRef& item)
     {
         (void) item;

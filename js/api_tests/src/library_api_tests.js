@@ -14,9 +14,10 @@ describe('library api', () => {
         assert.ok(library.features.includes('folderArtwork'));
         assert.ok(library.features.includes('labels'));
         assert.ok(library.features.includes('search'));
+        assert.ok(library.features.includes('trackInfo'));
     });
 
-    test.each(['albums', 'artists', 'genres', 'composers', 'labels', 'tracks'])('get %s when not available', async (name) => {
+    test.each(['albums', 'artists', 'genres', 'composers', 'labels', 'tracks', 'track-info?path=x&columns=%25path%25'])('get %s when not available', async (name) => {
         let failed = false;
 
         try

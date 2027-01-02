@@ -958,6 +958,26 @@ paths:
       responses:
         200:
           description: Success
+  /library/track-info:
+    get:
+      tags: [library]
+      summary: Get formatted columns of media library item
+      parameters:
+        - {in: query, name: path, required: true, schema: {type: string}}
+        - {in: query, name: subsong, schema: {type: integer, default: 0}}
+        - {in: query, name: columns, required: true, description: Title formatting expressions, schema: {type: array, items: {type: string}}, explode: false}
+      responses:
+        200:
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  trackInfo:
+                    type: object
+                    properties:
+                      columns: {type: array, items: {type: string}}
   /library/artwork:
     get:
       tags: [library]

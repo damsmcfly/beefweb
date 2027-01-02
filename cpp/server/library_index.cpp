@@ -154,6 +154,109 @@ std::vector<std::string> splitWords(const std::string& text)
     return words;
 }
 
+std::string getDirectory(const std::string& path)
+{
+    auto end = path.find_last_of("/\\|");
+    return end != std::string::npos ? path.substr(0, end) : std::string();
+}
+
+// Removes guests: "Artist feat. Somebody"
+std::string getMainArtist(const std::string& artist)
+{
+    std::string lower = artist;
+
+    for (char& ch : lower)
+    {
+        if (ch >= 'A' && ch <= 'Z')
+            ch = static_cast<char>(ch - 'A' + 'a');
+    }
+
+    auto end = artist.length();
+
+    for (auto word : {" feat. ", " ft. ", " featuring ", " (feat", " [feat", " (ft", " [ft"})
+    {
+        auto pos = lower.find(word);
+
+        if (pos != std::string::npos && pos > 0)
+            end = std::min(end, pos);
+    }
+
+    return artist.substr(0, end);
+}
+
+// Albums by several artists are often missing the album artist, and would fall apart into an album for each of them.
+// Returns true for every track which got another album artist.
+std::vector<bool> joinAlbums(std::vector<LibraryTrack>* tracks)
+{
+    std::map<std::pair<std::string, std::string>, std::vector<size_t>> albums;
+    std::vector<bool> result(tracks->size());
+
+    for (size_t i = 0; i < tracks->size(); i++)
+    {
+        auto& track = (*tracks)[i];
+
+        if (track.albumArtist.empty() && !track.album.empty())
+            albums[{getDirectory(track.ref.path), foldText(track.album)}].push_back(i);
+    }
+
+    for (auto& kv : albums)
+    {
+        auto& indexes = kv.second;
+        std::unordered_set<std::string> artists;
+        std::map<std::pair<int32_t, int32_t>, std::string> titles;
+        std::map<std::string, std::pair<size_t, std::string>> mainArtists;
+        size_t count = 0;
+        bool isSame = true;
+
+        for (auto i : indexes)
+        {
+            auto& track = (*tracks)[i];
+            artists.insert(foldText(track.artist));
+
+            // Different albums could have the same name, such as "Greatest Hits" in a directory with all of the music
+            if (track.trackNumber > 0)
+            {
+                // The same song in two formats is fine
+                auto title = foldText(track.artist + "\n" + track.title);
+                auto added = titles.emplace(std::make_pair(track.discNumber, track.trackNumber), title);
+
+                if (!added.second && added.first->second != title)
+                    isSame = false;
+            }
+
+            if (!track.artist.empty())
+            {
+                auto name = getMainArtist(track.artist);
+                auto& data = mainArtists[foldText(name)];
+
+                if (data.first++ == 0)
+                    data.second = name;
+
+                count++;
+            }
+        }
+
+        if (!isSame || artists.size() < 2)
+            continue;
+
+        std::string albumArtist = "Various Artists";
+
+        for (auto& artist : mainArtists)
+        {
+            if (artist.second.first * 2 > count)
+                albumArtist = artist.second.second;
+        }
+
+        for (auto i : indexes)
+        {
+            (*tracks)[i].albumArtist = albumArtist;
+            result[i] = true;
+        }
+    }
+
+    return result;
+}
+
 bool contains(const std::string& text, const std::string& word)
 {
     return text.find(word) != std::string::npos;
@@ -262,11 +365,15 @@ LibraryIndex::NameId LibraryIndex::NamePool::find(const std::string& name) const
 
 LibraryIndex::LibraryIndex(std::vector<LibraryTrack> tracks)
 {
+    auto isJoined = joinAlbums(&tracks);
+
     entries_.reserve(tracks.size());
 
-    for (auto& track : tracks)
+    for (size_t i = 0; i < tracks.size(); i++)
     {
+        auto& track = tracks[i];
         Entry entry;
+        entry.isJoined = isJoined[i];
 
         if (track.albumArtist.empty())
             track.albumArtist = track.artist;
@@ -301,14 +408,28 @@ LibraryIndex::LibraryIndex(std::vector<LibraryTrack> tracks)
         entries_.push_back(std::move(entry));
     }
 
+    // Tracks of a compilation could have different dates, but album needs a single one to stay together
+    std::unordered_map<uint64_t, std::string> albumDates;
+
+    for (auto& entry : entries_)
+    {
+        auto& date = albumDates[(static_cast<uint64_t>(entry.album) << 32) | entry.albumArtist];
+
+        if (date.empty() || (!entry.track.date.empty() && entry.track.date < date))
+            date = entry.track.date;
+    }
+
+    for (auto& entry : entries_)
+        entry.albumDate = albumDates[(static_cast<uint64_t>(entry.album) << 32) | entry.albumArtist];
+
     std::sort(entries_.begin(), entries_.end(), [this](const Entry& left, const Entry& right) {
         if (left.albumArtist != right.albumArtist)
             return artists_.folded(left.albumArtist) < artists_.folded(right.albumArtist);
 
         if (left.album != right.album)
         {
-            if (left.track.date != right.track.date)
-                return left.track.date < right.track.date;
+            if (left.albumDate != right.albumDate)
+                return left.albumDate < right.albumDate;
 
             return albums_.folded(left.album) < albums_.folded(right.album);
         }
@@ -355,6 +476,19 @@ LibraryIndex::ResolvedFilter LibraryIndex::resolve(const LibraryFilter& filter) 
     resolveName(filter.hasGenre, genres_, filter.genre, &result.genre);
     resolveName(filter.hasComposer, composers_, filter.composer, &result.composer);
     resolveName(filter.hasLabel, labels_, filter.label, &result.label);
+
+    // Clients do not know about joined albums, and ask for artist of the track
+    if (result.artist != NO_NAME && result.album != NO_NAME)
+    {
+        for (auto& entry : entries_)
+        {
+            if (entry.isJoined && entry.album == result.album && entry.artist == result.artist)
+            {
+                result.artist = entry.albumArtist;
+                break;
+            }
+        }
+    }
 
     if (filter.hasRef)
     {
@@ -482,7 +616,7 @@ std::vector<LibraryGroup> LibraryIndex::getGroups(LibraryGroupType type, const L
         group.added = std::max(group.added, entry.track.added);
 
         if (artistId != NO_NAME && group.date.empty())
-            group.date = entry.track.date;
+            group.date = entry.albumDate;
 
         // Entries are sorted by album
         if (!entry.track.album.empty()

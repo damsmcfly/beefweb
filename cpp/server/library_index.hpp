@@ -139,6 +139,8 @@ private:
     {
         LibraryTrack track;
         std::string foldedTitle;
+        std::string albumDate;
+        bool isJoined = false; // has no album artist, but others on the same album
         NameId artist = NO_NAME;
         NameId albumArtist = NO_NAME;
         NameId album = NO_NAME;

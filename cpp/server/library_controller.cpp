@@ -186,7 +186,7 @@ ResponsePtr LibraryController::getInfo()
         {"isReady", info.isReady},
         {"revision", info.revision},
         // Allows clients to detect what is supported by this version
-        {"features", {"artworkSize", "folderArtwork", "recentAlbums", "labels", "search", "playlistSearch"}}
+        {"features", {"artworkSize", "folderArtwork", "recentAlbums", "labels", "search", "playlistSearch", "trackInfo"}}
     }}});
 }
 
@@ -301,6 +301,24 @@ ResponsePtr LibraryController::getTracks()
     });
 }
 
+ResponsePtr LibraryController::getTrackInfo()
+{
+    checkAvailable();
+
+    auto ref = getItemRef();
+    auto snapshot = context_.cache->getSnapshot();
+    auto player = context_.player;
+    std::shared_ptr<ColumnsQuery> query = player->createColumnsQuery(param<std::vector<std::string>>("columns"));
+
+    return runInQueue(context_.utilityQueue, [=]() -> ResponsePtr {
+        // Do not provide access to arbitrary files
+        if (!snapshot->get()->find(ref))
+            throw InvalidRequestException("no such item in media library");
+
+        return Response::json({{"trackInfo", {{"columns", player->getLibraryColumns(ref, query.get())}}}});
+    });
+}
+
 ResponsePtr LibraryController::getArtwork()
 {
     checkAvailable();
@@ -399,6 +417,7 @@ void LibraryController::defineRoutes(Router* router, Context context)
     routes.get("composers", &LibraryController::getComposers);
     routes.get("labels", &LibraryController::getLabels);
     routes.get("tracks", &LibraryController::getTracks);
+    routes.get("track-info", &LibraryController::getTrackInfo);
     routes.get("artwork", &LibraryController::getArtwork);
     routes.post("add", ControllerAction<LibraryController>(&LibraryController::addToPlaylist));
 }

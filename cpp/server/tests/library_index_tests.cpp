@@ -56,6 +56,73 @@ std::vector<std::string> names(const std::vector<LibraryGroup>& groups)
 
 using Strings = std::vector<std::string>;
 
+TEST_CASE("albums without album artist")
+{
+    auto albums = [](std::vector<LibraryTrack> tracks) {
+        Strings result;
+        LibraryIndex index(std::move(tracks));
+        for (auto& album : index.getGroups(LibraryGroupType::ALBUMS, LibraryFilter()))
+            result.push_back(album.name + " / " + album.artist + " / " + album.date + " / " + std::to_string(album.trackCount));
+        return result;
+    };
+
+    std::vector<LibraryTrack> mix = {
+        makeTrack("file://D:\\Mix\\1.mp3", "a", "ABBA", "Mix", "1976", 1),
+        makeTrack("file://D:\\Mix\\2.mp3", "b", "Queen", "Mix", "1975", 2),
+        makeTrack("file://D:\\Mix\\3.mp3", "c", "Muse", "mix", "2003", 3),
+    };
+
+    SECTION("compilation")
+    {
+        REQUIRE(albums(mix) == Strings({"Mix / Various Artists / 1975 / 3"}));
+
+        LibraryIndex index(mix);
+        LibraryFilter filter;
+        filter.hasArtist = true;
+        filter.artist = "Queen";
+        REQUIRE(index.getTracks(filter).size() == 1);
+        REQUIRE(index.getGroups(LibraryGroupType::ALBUMS, filter).size() == 1);
+        filter.hasAlbum = true;
+        filter.album = "Mix";
+        REQUIRE(index.getTracks(filter).size() == 3);
+        REQUIRE(index.getGroups(LibraryGroupType::ARTISTS, LibraryFilter())[0].albumCount == 1);
+    }
+
+    SECTION("guests")
+    {
+        REQUIRE(albums({
+            makeTrack("D/1", "a", "Little Feat", "X", "2000", 1),
+            makeTrack("D/2", "b", "Little Feat feat. Somebody", "X", "2000", 2),
+            makeTrack("D/3", "c", "Little Feat (feat. Else)", "X", "2000", 3),
+        }) == Strings({"X / Little Feat / 2000 / 3"}));
+    }
+
+    SECTION("different albums")
+    {
+        REQUIRE(albums({
+            makeTrack("D/1", "a", "ABBA", "Hits", "1976", 1),
+            makeTrack("D/2", "b", "Queen", "Hits", "1981", 1),
+        }).size() == 2);
+
+        REQUIRE(albums({
+            makeTrack("D/1", "a", "ABBA", "Hits", "1976", 1),
+            makeTrack("E/2", "b", "Queen", "Hits", "1981", 2),
+        }).size() == 2);
+    }
+
+    SECTION("dates of tracks do not tear albums apart")
+    {
+        LibraryIndex index({
+            makeTrack("1", "a", "A", "One", "1970", 1, {}, "V"),
+            makeTrack("2", "b", "B", "One", "1990", 2, {}, "V"),
+            makeTrack("3", "c", "C", "Two", "1980", 1, {}, "V"),
+            makeTrack("4", "d", "D", "Two", "1960", 2, {}, "V"),
+        });
+        REQUIRE(paths(index.getTracks(LibraryFilter())) == Strings({"3", "4", "1", "2"}));
+        REQUIRE(index.getGroups(LibraryGroupType::ARTISTS, LibraryFilter())[0].albumCount == 2);
+    }
+}
+
 TEST_CASE("library dates")
 {
     REQUIRE(parseLocalTime("") == 0);
