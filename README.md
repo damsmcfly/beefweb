@@ -11,6 +11,7 @@ Rimokon Server is a modified version of [Beefweb](https://github.com/hyperblast/
 - the media library: albums, artists, genres, composers, labels, search and recently added albums
 - covers of folders, without any setup
 - small versions of covers, which load faster
+- a web interface which looks like the app, for computers, iPhones and everything else with a browser
 
 ## How to install
 
@@ -21,6 +22,11 @@ For foobar2000 on Windows, 32-bit and 64-bit.
 3. In _Preferences > Tools > Rimokon Server_, add your music directories. They are what the app shows as Folders.
 4. If Windows asks, allow foobar2000 on private networks.
 5. Open Rimokon on your phone and tap _Find on my network_.
+
+### In the browser
+
+Open `http://localhost:8890` on the computer with foobar2000. On other devices in your network, use the address of that computer
+instead of `localhost`, for example `http://192.168.1.5:8890`. There is nothing to install.
 
 ### If you have Beefweb already
 
@@ -36,7 +42,7 @@ set a password in the settings.
 
 The HTTP API is that of Beefweb, with additions. See its [definition](docs/player-api.yml), the
 [advanced configuration](docs/advanced-config.md) and the [building instructions](docs/building.md).
-Beefweb's web interface is included, at `http://localhost:8890`.
+The web interface is in `js/webui`, in plain JavaScript without any libraries.
 
 The changes are on the branch `library`; `master` is the original.
 

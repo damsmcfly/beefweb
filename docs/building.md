@@ -1,14 +1,10 @@
 # Building instructions
 
-Beefweb has two distinctive parts: server plugin (backend) and web user interface (frontend).
+Rimokon Server has two distinctive parts: server plugin (backend) and web user interface (frontend).
 
-Server plugin is built using `cmake` and web interface is built using `webpack`.
+Server plugin is built using `cmake`. The web interface needs no build, `cmake` only copies its files.
 
-`webpack` is fully integrated into CMake build process,
-but could be run manually if only want to work on frontend only.
-
-Additionally building frontend requires `node` runtime and `yarn` package manager.
-Those should be available in `PATH`.
+The API tests require `node` runtime and `yarn` package manager. Those should be available in `PATH`.
 
 ### Linux/macOS/*BSD
 
@@ -117,44 +113,30 @@ See `build/<BUILD_TYPE>/cpp/extlibs-root/src/ext_xxx-stamp` directory for variou
 
 To build backend only pass `-DENABLE_JS=OFF` to `cmake` command during configuration.
 
-### Building frontend only
+### Working on the web interface
 
-It is possible to build frontend only.
+The web interface is in `js/webui/src`: plain HTML, CSS and JavaScript modules, which run in the browser as they are.
 
-Install packages (in `js` directory):
+To see it without foobar2000, start a server with invented music (it plays nothing), then open `http://localhost:8891`:
 ```
-$ yarn install
-```
-
-Build frontend Release version (in `js/webui` directory):
-```
-$ yarn build --env buildType=Release
+$ node js/webui/tests/fake_server.mjs
 ```
 
-`buildType` could be any CMake build type. If not specified defaults to `Debug`.
-
-By default webui artifacts are written to the following directories:
-
-Linux/macOS/*BSD:
+To run the tests:
 ```
-build/<BUILD_TYPE>/js/webui/output
+$ node --test js/webui/tests/*.test.mjs
 ```
 
-Windows:
-```
-build\<BUILD_TYPE>\js\webui\<BUILD_TYPE>
-```
+To try it with foobar2000 without building, copy the files of `js/webui/src` to `{rimokon_profile_dir}/webroot/new/`
+(see [advanced configuration](advanced-config.md)) and open `http://localhost:8890/new/`.
 
-Currently all non-Debug build types produce the same output, the only difference is the output directory.
-
-To override output directory use `--env outputDir=path/to/dir` parameter.
-
-It is possible to run `webpack` in watch mode, where any changes are continuously rebuilt:
-```
-$ yarn watch
-```
-
-This command supports `--env buildType` and `--env outputDir` with the same defaults.
+- `core.js`, `themes.js`: calculations, covered by the unit tests
+- `api.js`: requests to the player, and everything about the queue
+- `covers.js`: loads the small covers, and keeps them in the browser
+- `store.js`: what is known about the player, and the settings of the browser
+- `views.js`, `actions.js`: the views and their menus
+- `app.js`: navigation, player and live updates
+- `ui.js`, `icons.js`: building blocks; the icons are those of the app
 
 ### Running API tests
 
@@ -200,5 +182,3 @@ These two variables could be useful if you don't want to use default directory l
 When both are specified `BEEFWEB_BINARY_DIR` takes precedence.
 
 If the specified path is not absolute it is resolved relative to source code root directory.
-
-When building frontend these two variables could be used instead of `--env outputDir`.

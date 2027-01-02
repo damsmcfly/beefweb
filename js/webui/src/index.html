@@ -1,15 +1,30 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, user-scalable=no">
-  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="mobile-web-app-capable" content="yes">
-  <link rel="icon" href="/logo-bg.svg" type="image/svg+xml">
-  <link rel="icon" href="/logo-bg.png" type="image/png">
-  <title></title>
+  <meta name="theme-color" content="#2D2A2E">
+  <title>Rimokon</title>
+  <link rel="icon" href="logo.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="logo.png">
+  <link rel="manifest" href="rimokon.webmanifest">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
 </head>
 <body>
-  <div id="app-container"></div>
+  <nav id="sidebar" aria-label="Views"></nav>
+  <div id="page">
+    <header id="top">
+      <a class="brand" href="#/playing"><img src="logo.svg" alt="" width="32" height="32"><span>Rimokon</span></a>
+      <label id="search"><input type="search" placeholder="Title, artist or album" aria-label="Search" autocomplete="off" spellcheck="false"></label>
+    </header>
+    <div id="offline" role="status" hidden>Can’t reach foobar2000. Trying again…</div>
+    <main id="content" tabindex="-1"></main>
+  </div>
+  <footer id="player" aria-label="Player"></footer>
+  <nav id="tabs" aria-label="Main views"></nav>
+  <div id="toast" role="status"></div>
+  <noscript>This page needs JavaScript.</noscript>
 </body>
 </html>

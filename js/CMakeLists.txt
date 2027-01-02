@@ -25,7 +25,6 @@ set(
     ${CMAKE_CURRENT_SOURCE_DIR}/package.json
     ${CMAKE_CURRENT_SOURCE_DIR}/api_tests/package.json
     ${CMAKE_CURRENT_SOURCE_DIR}/client/package.json
-    ${CMAKE_CURRENT_SOURCE_DIR}/webui/package.json
 )
 
 add_custom_command(

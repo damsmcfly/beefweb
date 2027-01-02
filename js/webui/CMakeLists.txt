@@ -1,30 +1,18 @@
-include(sources.cmake)
-include(../client/sources.cmake)
+# The web interface needs no build: its files are copied as they are
 
-list(TRANSFORM JS_CLIENT_SOURCES PREPEND "../client/")
+file(GLOB WEBUI_SOURCES CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/src/*)
 
 set(
     WEBUI_OUTPUT_FILES
-    ${WEBUI_OUTPUT_DIR}/bundle.js
+    ${WEBUI_OUTPUT_DIR}/index.html
 )
-
-set(
-    WEBUI_BUILD_ARGS
-    --env "outputDir=${WEBUI_OUTPUT_DIR}"
-    --env "buildType=$<CONFIG>"
-    --env "$<IF:$<BOOL:${ENABLE_TESTS}>,tests,noTests>"
-)
-
-if(CMAKE_GENERATOR MATCHES "Visual Studio")
-    set(WEBUI_BUILD_ARGS ${WEBUI_BUILD_ARGS} --no-color)
-endif()
 
 add_custom_command(
     OUTPUT ${WEBUI_OUTPUT_FILES}
-    DEPENDS ${WEBUI_SOURCES} ${JS_CLIENT_SOURCES} ${JS_PACKAGES}
-    COMMAND ${YARN} build ${WEBUI_BUILD_ARGS}
+    DEPENDS ${WEBUI_SOURCES} ${EXTLIB_LICENSES_FILE}
+    COMMAND ${CMAKE_COMMAND} -E copy_directory ${CMAKE_CURRENT_SOURCE_DIR}/src ${WEBUI_OUTPUT_DIR}
+    COMMAND ${CMAKE_COMMAND} -E copy ${EXTLIB_LICENSES_FILE} ${WEBUI_OUTPUT_DIR}/${WEBUI_LICENSES_FILE}
     COMMAND ${CMAKE_COMMAND} -E touch_nocreate ${WEBUI_OUTPUT_FILES}
-    WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
     VERBATIM
 )
 
@@ -34,34 +22,11 @@ add_custom_target(
     SOURCES ${WEBUI_SOURCES}
 )
 
-set(
-    LICENSES_FILE
-    ${WEBUI_OUTPUT_DIR}/${WEBUI_LICENSES_FILE}
-)
-
-add_custom_command(
-    OUTPUT ${LICENSES_FILE}
-    DEPENDS ${EXTLIB_LICENSES_FILE} ${JS_PACKAGES}
-    COMMAND ${CMAKE_COMMAND} -E make_directory ${WEBUI_OUTPUT_DIR}
-    COMMAND ${CMAKE_COMMAND} -E copy ${EXTLIB_LICENSES_FILE} ${LICENSES_FILE}
-    COMMAND ${YARN} licenses generate-disclaimer --silent --prod --cwd ${CMAKE_CURRENT_SOURCE_DIR} >> ${LICENSES_FILE}
-    WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
-    VERBATIM
-)
-
-add_custom_target(
-    licenses_file ALL
-    DEPENDS ${LICENSES_FILE}
-)
-
 function(install_webui COMP DIR)
     install(
         DIRECTORY "${WEBUI_OUTPUT_DIR}/"
         DESTINATION "${DIR}/${WEBUI_ROOT}"
         COMPONENT ${COMP}
-        PATTERN tests EXCLUDE
-        PATTERN sandbox EXCLUDE
-        PATTERN stats EXCLUDE
     )
 endfunction()
 

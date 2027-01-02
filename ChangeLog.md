@@ -1,3 +1,6 @@
+# Changes in Rimokon Server 1.1
+- New web interface with the design of the Rimokon app. It replaces that of Beefweb, whose changes are still listed below.
+
 # Changes in v0.11 (not released)
 - Add media library API: browse, search and get artwork (foobar2000 only)
 - Add API for getting the newest albums, scaled artwork and artwork of directories

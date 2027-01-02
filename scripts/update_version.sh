@@ -61,7 +61,6 @@ function update_main
 
     update_package_json api_tests
     update_package_json client
-    update_package_json webui
 
     cd "$main_repo_dir/docs"
 

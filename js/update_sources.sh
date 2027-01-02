@@ -24,8 +24,6 @@ function update
         echo "set("
         echo "$2_SOURCES"
         echo "package.json"
-        echo_if_exists .babelrc
-        echo_if_exists webpack.config.js
         echo_if_exists vitest.config.js
         find src -type f | LC_ALL=C sort
         echo ")"
@@ -34,4 +32,3 @@ function update
 
 update api_tests API_TESTS
 update client JS_CLIENT
-update webui WEBUI

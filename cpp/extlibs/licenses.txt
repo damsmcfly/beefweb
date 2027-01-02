@@ -1,4 +1,4 @@
-The following libraries are used to make Beefweb:
+The following libraries are used to make Rimokon Server and Beefweb:
 
 -----
 
