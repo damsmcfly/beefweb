@@ -631,6 +631,13 @@ public:
         throw InvalidRequestException("rating is not supported by this player");
     }
 
+    virtual void rateLibraryItem(const LibraryItemRef& item, int32_t rating)
+    {
+        (void) item;
+        (void) rating;
+        throw InvalidRequestException("rating is not supported by this player");
+    }
+
     virtual void rateCurrentItem(int32_t rating)
     {
         (void) rating;

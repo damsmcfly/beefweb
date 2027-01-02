@@ -1006,6 +1006,7 @@ paths:
       tags: [library]
       summary: Get tracks of media library
       parameters:
+        - {in: query, name: ratings, description: Adds rating to every track, schema: {type: boolean, default: false}}
         - $ref: '#/components/parameters/libraryArtist'
         - $ref: '#/components/parameters/libraryAlbum'
         - $ref: '#/components/parameters/libraryGenre'
@@ -1039,6 +1040,25 @@ paths:
                     type: object
                     properties:
                       columns: {type: array, items: {type: string}}
+  /library/rate:
+    post:
+      tags: [library]
+      summary: Rate media library item. Requires Playback Statistics component.
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [path, rating]
+              properties:
+                path: {type: string}
+                subsong: {type: integer, default: 0}
+                rating: {type: integer, minimum: 0, maximum: 5, description: 0 removes the rating}
+      responses:
+        204:
+          description: Success
+        400:
+          description: Component is not installed, or there is no such item
   /library/artwork:
     get:
       tags: [library]

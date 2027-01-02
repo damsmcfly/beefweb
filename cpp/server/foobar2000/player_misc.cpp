@@ -93,6 +93,18 @@ void PlayerImpl::rateItem(const PlaylistRef& plref, int32_t index, int32_t ratin
     rate(handle, rating);
 }
 
+void PlayerImpl::rateLibraryItem(const LibraryItemRef& item, int32_t rating)
+{
+    metadb_handle_ptr handle;
+    metadb::get()->handle_create(
+        handle, make_playable_location(item.path.c_str(), static_cast<t_uint32>(item.subsong)));
+
+    if (!library_manager::get()->is_item_in_library(handle))
+        throw InvalidRequestException("no such item in media library");
+
+    rate(handle, rating);
+}
+
 void PlayerImpl::rateCurrentItem(int32_t rating)
 {
     metadb_handle_ptr handle;

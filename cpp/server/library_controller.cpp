@@ -7,6 +7,8 @@
 #include "router.hpp"
 #include "work_queue.hpp"
 
+#include <stdlib.h>
+
 #include <algorithm>
 
 namespace msrv {
@@ -297,12 +299,26 @@ ResponsePtr LibraryController::getTracks()
     auto search = createSearch(filter);
     auto range = getRange();
     auto snapshot = context_.cache->getSnapshot();
+    auto player = context_.player;
+    std::shared_ptr<ColumnsQuery> ratingQuery;
+
+    // Not a part of the index, because it changes more often than the library
+    if (optionalParam<bool>("ratings", false))
+        ratingQuery = player->createColumnsQuery({"%rating%"});
 
     return runInQueue(context_.utilityQueue, [=] {
         auto index = snapshot->get();
 
-        return makePage("tracks", index->getTracks(applySearch(filter, search)), range, [](const LibraryTrack* track) {
-            return trackToJson(*track);
+        return makePage("tracks", index->getTracks(applySearch(filter, search)), range, [&](const LibraryTrack* track) {
+            auto json = trackToJson(*track);
+
+            if (ratingQuery)
+            {
+                auto columns = player->getLibraryColumns(track->ref, ratingQuery.get());
+                json["rating"] = columns.empty() ? 0 : ::atoi(columns[0].c_str());
+            }
+
+            return json;
         });
     });
 }
@@ -323,6 +339,19 @@ ResponsePtr LibraryController::getTrackInfo()
 
         return Response::json({{"trackInfo", {{"columns", player->getLibraryColumns(ref, query.get())}}}});
     });
+}
+
+void LibraryController::rate()
+{
+    context_.settings->ensurePermissions(ApiPermissions::CHANGE_PLAYLISTS);
+    checkAvailable();
+
+    auto rating = param<int32_t>("rating");
+
+    if (rating < 0 || rating > 5)
+        throw InvalidRequestException("rating is out of range");
+
+    context_.player->rateLibraryItem(getItemRef(), rating);
 }
 
 ResponsePtr LibraryController::getArtwork()
@@ -426,6 +455,7 @@ void LibraryController::defineRoutes(Router* router, Context context)
     routes.get("tracks", &LibraryController::getTracks);
     routes.get("track-info", &LibraryController::getTrackInfo);
     routes.get("artwork", &LibraryController::getArtwork);
+    routes.post("rate", &LibraryController::rate);
     routes.post("add", ControllerAction<LibraryController>(&LibraryController::addToPlaylist));
 }
 

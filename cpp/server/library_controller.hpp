@@ -88,6 +88,7 @@ public:
     ResponsePtr getStyles();
     ResponsePtr getTracks();
     ResponsePtr getTrackInfo();
+    void rate();
     ResponsePtr getArtwork();
     ResponsePtr addToPlaylist();
 
