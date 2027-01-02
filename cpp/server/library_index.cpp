@@ -387,6 +387,70 @@ std::unordered_map<size_t, std::string> joinAlbums(std::vector<LibraryTrack>* tr
     return result;
 }
 
+// Finds name which is not a part of a longer word
+bool containsName(const std::string& text, const std::string& name)
+{
+    auto isWord = [](char ch) {
+        return (ch >= 'a' && ch <= 'z') || (ch >= '0' && ch <= '9') || static_cast<uint8_t>(ch) >= 0x80;
+    };
+
+    if (name.empty())
+        return false;
+
+    for (auto pos = text.find(name); pos != std::string::npos; pos = text.find(name, pos + 1))
+    {
+        auto end = pos + name.length();
+
+        if ((pos == 0 || !isWord(text[pos - 1])) && (end == text.length() || !isWord(text[end])))
+            return true;
+    }
+
+    return false;
+}
+
+// Album artist is often a single text such as "First & Second", while artist has a value for each of them.
+// Uses these values for every track with the same album artist.
+void splitAlbumArtists(std::vector<LibraryTrack>* tracks)
+{
+    std::unordered_map<std::string, std::vector<std::string>> known;
+
+    for (auto& track : *tracks)
+    {
+        if (track.albumArtists.size() != 1 || track.artists.size() < 2)
+            continue;
+
+        auto text = foldText(track.albumArtist);
+        std::vector<std::string> names;
+
+        for (auto& artist : track.artists)
+        {
+            auto name = foldText(artist);
+
+            if (name != text && containsName(text, name))
+                names.push_back(artist);
+        }
+
+        auto& current = known[text];
+
+        if (names.size() > 1 && names.size() > current.size())
+            current = std::move(names);
+    }
+
+    if (known.empty())
+        return;
+
+    for (auto& track : *tracks)
+    {
+        if (track.albumArtists.size() != 1)
+            continue;
+
+        auto it = known.find(foldText(track.albumArtist));
+
+        if (it != known.end() && !it->second.empty())
+            track.albumArtists = it->second;
+    }
+}
+
 bool contains(const std::string& text, const std::string& word)
 {
     return text.find(word) != std::string::npos;
@@ -496,6 +560,7 @@ LibraryIndex::NameId LibraryIndex::NamePool::find(const std::string& name) const
 LibraryIndex::LibraryIndex(std::vector<LibraryTrack> tracks)
 {
     auto joined = joinAlbums(&tracks);
+    splitAlbumArtists(&tracks);
 
     entries_.reserve(tracks.size());
 

@@ -223,6 +223,43 @@ TEST_CASE("several artists")
     REQUIRE(index.getTracks(styleFilter).size() == 2);
 }
 
+TEST_CASE("several artists in album artist")
+{
+    std::vector<LibraryTrack> tracks = {
+        makeTrack("a/1", "One", "Eric Right, BKRSCLB", "Arm", "2022", 1, {}, "BKRSCLB & Eric Right"),
+        makeTrack("a/2", "Two", "BKRSCLB", "Arm", "2022", 2, {}, "BKRSCLB & Eric Right"),
+        makeTrack("b/1", "Three", "BKRSCLB", "Get Baked", "2022", 1, {}, "BKRSCLB"),
+        makeTrack("c/1", "Four", "Eric B. & Rakim", "Paid", "1987", 1, {}, "Eric B. & Rakim"),
+        makeTrack("d/1", "Five", "Air, Beck", "Hits", "2001", 1, {}, "Fairground & Beck"),
+    };
+    for (auto& track : tracks)
+    {
+        track.artists = {track.artist};
+        track.albumArtists = {track.albumArtist};
+    }
+    tracks[0].artists = {"Eric Right", "BKRSCLB"};
+    tracks[4].artists = {"Air", "Beck"};
+
+    LibraryIndex index(tracks);
+    LibraryFilter filter;
+    auto artists = index.getGroups(LibraryGroupType::ARTISTS, filter);
+    REQUIRE(names(artists) == Strings({"BKRSCLB", "Eric B. & Rakim", "Eric Right", "Fairground & Beck"}));
+    REQUIRE(artists[0].albumCount == 2);
+    REQUIRE(artists[0].trackCount == 3);
+    REQUIRE(artists[2].trackCount == 2);
+
+    auto albums = index.getGroups(LibraryGroupType::ALBUMS, filter);
+    REQUIRE(albums[0].artist == "BKRSCLB & Eric Right");
+    REQUIRE(albums[0].trackCount == 2);
+
+    filter.hasArtist = true;
+    filter.artist = "Eric Right";
+    REQUIRE(names(index.getGroups(LibraryGroupType::ALBUMS, filter)) == Strings({"Arm"}));
+    REQUIRE(index.getTracks(filter).size() == 2);
+    filter.artist = "BKRSCLB & Eric Right";
+    REQUIRE(index.getTracks(filter).size() == 2);
+}
+
 TEST_CASE("library dates")
 {
     REQUIRE(parseLocalTime("") == 0);
