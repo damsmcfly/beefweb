@@ -74,6 +74,25 @@ describe('playlists api', () => {
         assert.deepEqual(result4.items, []);
     });
 
+    test('rate items', async () => {
+        await client.addPlaylistItems(0, [tracks.t1]);
+
+        const rate = async (url, data) => {
+            const response = await client.handler.axios.post(url, data, { validateStatus: () => true });
+            return [response.status, response.data?.error?.message ?? ''];
+        };
+
+        // Component is not installed in the test environment
+        const [status, message] = await rate('api/playlists/0/items/rate', { index: 0, rating: 5 });
+        assert.equal(status, 400);
+        assert.match(message, /Playback Statistics/);
+
+        assert.equal((await rate('api/playlists/0/items/rate', { index: 1, rating: 5 }))[0], 400);
+        assert.equal((await rate('api/playlists/0/items/rate', { index: 0, rating: 6 }))[0], 400);
+        assert.equal((await rate('api/player/rate', { rating: 5 }))[0], 400);
+        assert.ok((await client.getPlayerState()).info);
+    });
+
     test('search playlist', async () => {
         await client.addPlaylistItems(0, [tracks.t1]);
         await client.addPlaylistItems(0, [tracks.t2]);

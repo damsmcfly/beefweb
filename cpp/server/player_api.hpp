@@ -622,6 +622,21 @@ public:
         return LibrarySearch();
     }
 
+    // Rating is from 1 to 5, or 0 to remove it
+    virtual void rateItem(const PlaylistRef& plref, int32_t index, int32_t rating)
+    {
+        (void) plref;
+        (void) index;
+        (void) rating;
+        throw InvalidRequestException("rating is not supported by this player");
+    }
+
+    virtual void rateCurrentItem(int32_t rating)
+    {
+        (void) rating;
+        throw InvalidRequestException("rating is not supported by this player");
+    }
+
     // The same for items of a playlist
     virtual PlaylistSearch createPlaylistSearch(const PlaylistRef& plref, const std::string& query)
     {

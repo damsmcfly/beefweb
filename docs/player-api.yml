@@ -351,6 +351,43 @@ paths:
         204:
           description: Success
           content: {}
+  /player/rate:
+    post:
+      tags: [player]
+      summary: Rate current track. Requires Playback Statistics component.
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [rating]
+              properties:
+                rating: {type: integer, minimum: 0, maximum: 5, description: 0 removes the rating}
+      responses:
+        204:
+          description: Success
+        400:
+          description: Component is not installed, or there is no such item
+  /playlists/{playlistId}/items/rate:
+    post:
+      tags: [playlists]
+      summary: Rate playlist item. Requires Playback Statistics component.
+      parameters:
+        - {in: path, name: playlistId, required: true, description: Playlist id or index, schema: {type: string}}
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [index, rating]
+              properties:
+                index: {type: integer}
+                rating: {type: integer, minimum: 0, maximum: 5, description: 0 removes the rating}
+      responses:
+        204:
+          description: Success
+        400:
+          description: Component is not installed, or there is no such item
   /playlists/{playlistId}/search:
     get:
       tags: [playlists]

@@ -16,6 +16,7 @@ describe('library api', () => {
         assert.ok(library.features.includes('search'));
         assert.ok(library.features.includes('trackInfo'));
         assert.ok(library.features.includes('styles'));
+        assert.ok(library.features.includes('rating'));
     });
 
     test.each(['albums', 'artists', 'genres', 'composers', 'labels', 'styles', 'tracks', 'track-info?path=x&columns=%25path%25'])('get %s when not available', async (name) => {

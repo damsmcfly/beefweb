@@ -22,6 +22,7 @@ public:
     ResponsePtr getPlaylists();
     ResponsePtr getPlaylistItems();
     ResponsePtr searchPlaylist();
+    void rateItem();
 
     ResponsePtr addPlaylist();
     void removePlaylist();

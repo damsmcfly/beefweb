@@ -45,6 +45,64 @@ std::unique_ptr<WorkQueue> PlayerImpl::createWorkQueue()
     return std::make_unique<Fb2kWorkQueue>();
 }
 
+namespace {
+
+contextmenu_node* findMenuItem(contextmenu_node* parent, const char* name)
+{
+    if (!parent || parent->get_type() != contextmenu_item_node::TYPE_POPUP)
+        return nullptr;
+
+    for (t_size i = 0; i < parent->get_num_children(); i++)
+    {
+        auto child = parent->get_child(i);
+
+        if (child && child->get_type() != contextmenu_item_node::TYPE_SEPARATOR && !strcmp(child->get_name(), name))
+            return child;
+    }
+
+    return nullptr;
+}
+
+// Ratings belong to Playback Statistics component, which could be changed by its menu commands only
+void rate(const metadb_handle_ptr& handle, int32_t rating)
+{
+    metadb_handle_list handles;
+    handles.add_item(handle);
+
+    auto manager = contextmenu_manager::g_create();
+    manager->init_context(handles, contextmenu_manager::flag_view_full);
+
+    auto menu = findMenuItem(findMenuItem(manager->get_root(), "Playback Statistics"), "Rating");
+    auto item = findMenuItem(menu, rating > 0 ? std::to_string(rating).c_str() : "<not set>");
+
+    if (!item || item->get_type() != contextmenu_item_node::TYPE_COMMAND)
+        throw InvalidRequestException("Playback Statistics component is required for rating");
+
+    item->execute();
+}
+
+}
+
+void PlayerImpl::rateItem(const PlaylistRef& plref, int32_t index, int32_t rating)
+{
+    metadb_handle_ptr handle;
+
+    if (index < 0 || !playlistManager_->playlist_get_item_handle(handle, playlists_->getIndex(plref), index))
+        throw InvalidRequestException("playlist item index is out of range");
+
+    rate(handle, rating);
+}
+
+void PlayerImpl::rateCurrentItem(int32_t rating)
+{
+    metadb_handle_ptr handle;
+
+    if (!playbackControl_->get_now_playing(handle))
+        throw InvalidRequestException("nothing is playing");
+
+    rate(handle, rating);
+}
+
 ColumnsQueryPtr PlayerImpl::createColumnsQuery(const std::vector<std::string>& columns)
 {
     return std::make_unique<ColumnsQueryImpl>(compileColumns(columns));

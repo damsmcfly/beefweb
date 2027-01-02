@@ -76,6 +76,18 @@ ResponsePtr PlaylistsController::searchPlaylist()
     });
 }
 
+void PlaylistsController::rateItem()
+{
+    checkPermissions();
+
+    auto rating = param<int32_t>("rating");
+
+    if (rating < 0 || rating > 5)
+        throw InvalidRequestException("rating is out of range");
+
+    player_->rateItem(param<PlaylistRef>("plref"), param<int32_t>("index"), rating);
+}
+
 ResponsePtr PlaylistsController::addPlaylist()
 {
     checkPermissions();
@@ -293,6 +305,7 @@ void PlaylistsController::defineRoutes(
     routes.post(":plref/items/move", &PlaylistsController::moveItemsInPlaylist);
     routes.post(":plref/items/copy", &PlaylistsController::copyItemsInPlaylist);
     routes.post(":plref/items/remove", &PlaylistsController::removeItems);
+    routes.post(":plref/items/rate", &PlaylistsController::rateItem);
     routes.post(":plref/items/sort", &PlaylistsController::sortItems);
 
     routes.post(":plref/:targetPlref/items/move", &PlaylistsController::moveItemsBetweenPlaylists);

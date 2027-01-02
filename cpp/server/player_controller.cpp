@@ -155,6 +155,18 @@ void PlayerController::volumeDown()
     player_->volumeDown();
 }
 
+void PlayerController::rate()
+{
+    settings_->ensurePermissions(ApiPermissions::CHANGE_PLAYLISTS);
+
+    auto rating = param<int32_t>("rating");
+
+    if (rating < 0 || rating > 5)
+        throw InvalidRequestException("rating is out of range");
+
+    player_->rateCurrentItem(rating);
+}
+
 void PlayerController::defineRoutes(
     Router* router, WorkQueue* workQueue, Player* player, SettingsDataPtr settings)
 {
@@ -175,6 +187,7 @@ void PlayerController::defineRoutes(
     routes.post("stop", &PlayerController::stop);
     routes.post("pause", &PlayerController::pause);
     routes.post("pause/toggle", &PlayerController::togglePause);
+    routes.post("rate", &PlayerController::rate);
     routes.post("volume/up", &PlayerController::volumeUp);
     routes.post("volume/down", &PlayerController::volumeDown);
 }

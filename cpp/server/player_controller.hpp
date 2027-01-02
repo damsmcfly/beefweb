@@ -31,6 +31,7 @@ public:
     void playOrPause();
     void volumeUp();
     void volumeDown();
+    void rate();
 
     static void defineRoutes(Router* router, WorkQueue* workQueue, Player* player, SettingsDataPtr settings);
 

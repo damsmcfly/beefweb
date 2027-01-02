@@ -111,6 +111,8 @@ public:
 
     LibraryInfo getLibraryInfo() override;
     LibraryReader createLibraryReader() override;
+    void rateItem(const PlaylistRef& plref, int32_t index, int32_t rating) override;
+    void rateCurrentItem(int32_t rating) override;
     LibrarySearch createLibrarySearch(const std::string& query) override;
     std::vector<std::string> getLibraryColumns(const LibraryItemRef& item, ColumnsQuery* query) override;
     PlaylistSearch createPlaylistSearch(const PlaylistRef& plref, const std::string& query) override;
